@@ -1,0 +1,15 @@
+#build
+/build/
+/compile_commands.json
+
+#editors
+.cache/
+.zed/
+.vs/
+.vscode/
+.idea/
+
+#project
+/saved/
+test.ui
+zeno.ui

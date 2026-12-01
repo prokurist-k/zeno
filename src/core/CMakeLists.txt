@@ -1,0 +1,25 @@
+add_library(core STATIC
+    pixelbuffer.cpp
+    pixelbuffer.h
+    logging/log.cpp
+    logging/log.h
+    logging/sink.cpp
+    logging/sink.h
+    math/color.cpp
+    math/color.h
+    math/line.cpp
+    math/line.h
+    math/point.cpp
+    math/point.h
+    platform/linux/platform_utils_linux.cpp
+    platform/platform_utils.h
+    tools/tool.h
+    tools/pencil_tool.cpp
+    tools/pencil_tool.h
+    utils/paths.cpp
+    utils/paths.h
+)
+
+target_include_directories(core
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+)

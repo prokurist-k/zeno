@@ -1,0 +1,80 @@
+QMainWindow {
+    background-color: #282c33;
+    /*color: #CCCCCC;*/
+}
+
+QDockWidget {
+    /*background-color: #252526;*/
+    color: #CCCCCC;
+    border: 1px solid #3E3E42;
+}
+
+QMenuBar {
+    background-color: #3b414d;
+    color: #CCCCCC;
+}
+
+/*Menu Bar*/
+QMenuBar::item {
+    background-color: transparent;
+    padding: 6px 10px;
+}
+
+QMenuBar::item:selected {
+    /*background-color: #3A3D41;*/
+    background-color: #363c46;
+}
+
+QMenu {
+    background-color: #2f343e;
+    color: #CCCCCC;
+    border: 1px solid #3E3E42;
+    padding: 4px;
+}
+
+
+QMenu::item {
+    padding: 6px 24px 6px 12px;
+}
+
+QMenu::item:selected {
+    background-color: #094771;
+    color: #FFFFFF;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: #3E3E42;
+    margin: 4px 8px;
+}
+
+QToolButton {
+    background-color: transparent;
+    color: #CCCCCC;
+    border: none;
+    border-radius: 4px;
+    padding: 6px;
+}
+
+QToolButton:hover {
+    /*background-color: #3A3D41;*/
+    background-color: #363c46;
+    color: #FFFFFF;
+}
+
+QToolButton:checked {
+    /*background-color: #094771;*/
+    background-color: #454a56;
+    color: #FFFFFF;
+    border-left: 3px solid #007ACC;
+}
+
+QToolButton:pressed {
+    background-color: #063653;
+    color: #FFFFFF;
+}
+
+QToolButton:disabled {
+    color: #555555;
+    background-color: transparent;
+}
