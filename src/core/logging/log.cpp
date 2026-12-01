@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
-#include <iostream>
 
 const char* LogLevelToString(const ELogLevel log_level)
 {
@@ -43,12 +42,8 @@ void CLogger::BasicLog(const ELogLevel level, const char* format, ...)
 
     va_list args;
     va_start(args, format);
-    int result = vsnprintf(buffer, size, format, args);
+    vsnprintf(buffer, size, format, args);
     va_end(args);
-
-    if (result > size)
-    {
-    }
 
     const char* const log_level_string = LogLevelToString(level);
     constexpr size_t final_log_message_size = 1024;
