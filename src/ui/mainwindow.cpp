@@ -98,8 +98,6 @@ CMainWindow::CMainWindow(const CPixelBuffer& pixel_buffer, QWidget* parent)
 
     connect(CEditor::Get().GetLogRelay(), &CLogRelay::MessageLogged, output_log_panel, [output_log_panel](int level, const QString& text)
         { output_log_panel->AddLogMessage(static_cast<ELogLevel>(level), text.toStdString()); });
-
-    output_log_panel->AddLogMessage(ELogLevel::Log, "Hello, this is a log message!");
 }
 
 void CMainWindow::CreateDockWidget(const QString& title, QWidget* context, Qt::DockWidgetArea area)
