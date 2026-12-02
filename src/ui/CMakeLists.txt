@@ -9,10 +9,14 @@ add_library(ui STATIC
     uicommands.h
     color_picker/color_picker.cpp
     color_picker/color_picker.h
+    logging/qtsink.h
+    logging/qtsink.cpp
     panels/property_panel.cpp
     panels/property_panel.h
     panels/tool_panel.cpp
     panels/tool_panel.h
+    panels/output_log_panel.h
+    panels/output_log_panel.cpp
     theme/theme_manager.cpp
     theme/theme_manager.h
 )

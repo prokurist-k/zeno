@@ -1,7 +1,9 @@
 #include "canvaswidget.h"
 #include "editor.h"
 #include "logging/log.h"
+#include "logging/qtsink.h"
 #include "mainwindow.h"
+#include "panels/output_log_panel.h"
 #include "panels/property_panel.h"
 #include "panels/tool_panel.h"
 #include "uicommands.h"
@@ -91,6 +93,13 @@ CMainWindow::CMainWindow(const CPixelBuffer& pixel_buffer, QWidget* parent)
     setCentralWidget(tab_widget);
     CreateDockWidget("", new CToolPanel(this), Qt::LeftDockWidgetArea);
     CreateDockWidget("Properties", new CPropertyPanel(this), Qt::RightDockWidgetArea);
+    auto output_log_panel = new COutputLogPanel();
+    CreateDockWidget("Output Log", output_log_panel, Qt::BottomDockWidgetArea);
+
+    connect(CEditor::Get().GetLogRelay(), &CLogRelay::MessageLogged, output_log_panel, [output_log_panel](int level, const QString& text)
+        { output_log_panel->AddLogMessage(static_cast<ELogLevel>(level), text.toStdString()); });
+
+    output_log_panel->AddLogMessage(ELogLevel::Log, "Hello, this is a log message!");
 }
 
 void CMainWindow::CreateDockWidget(const QString& title, QWidget* context, Qt::DockWidgetArea area)

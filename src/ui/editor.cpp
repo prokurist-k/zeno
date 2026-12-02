@@ -1,5 +1,6 @@
 #include "editor.h"
 #include "logging/log.h"
+#include "logging/qtsink.h"
 #include "pixelbuffer.h"
 #include "theme/theme_manager.h"
 #include "tools/pencil_tool.h"
@@ -12,6 +13,10 @@
 
 bool CEditor::Initialize()
 {
+    auto sink = std::make_unique<CQtSink>();
+    log_relay = &sink->GetRelay();
+    CLogger::Get().RegisterSink(std::move(sink));
+
     ZENO_LOG(Log, "Initializing editor.")
     registry = std::make_unique<CUICommandRegistry>();
     registry->RegisterCommand("file.new", "&New", "Create a new file", "Ctrl+N");

@@ -51,6 +51,11 @@ public:
         current_tool = &tool;
     }
 
+    class CLogRelay* GetLogRelay() const
+    {
+        return log_relay;
+    }
+
 private:
     CEditor() = default;
 
@@ -64,6 +69,8 @@ private:
     std::unique_ptr<CMainWindow> main_window;
 
     ITool* current_tool = nullptr;
+
+    class CLogRelay* log_relay;
 };
 
 #endif // DASHBOARD_H
