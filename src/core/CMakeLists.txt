@@ -1,6 +1,10 @@
 add_library(core STATIC
     pixelbuffer.cpp
     pixelbuffer.h
+    commands/action.h
+    commands/action.cpp
+    documents/document.h
+    documents/document.cpp
     logging/log.cpp
     logging/log.h
     logging/sink.cpp

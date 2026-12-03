@@ -29,7 +29,7 @@ bool CEditor::Initialize()
     registry->RegisterCommand("edit.undohistory", "Undo History", "", "");
     registry->RegisterCommand("edit.copy", "&Copy", "", "Ctrl+C");
     registry->RegisterCommand("edit.paste", "&Paste", "", "Ctrl+V");
-    registry->RegisterCommand("edit.preferences", "&Preferences...", "", "Ctrl+V");
+    registry->RegisterCommand("edit.preferences", "&Preferences...", "", "");
 
     const CUICommandInfo& toolbar_cmd = registry->RegisterCommand("window.toolbar", "Toolbar", "", "", CUICommandInfo::EType::Toggle);
 

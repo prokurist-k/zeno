@@ -24,7 +24,7 @@ public:
 
 private:
     std::vector<std::unique_ptr<IEditAction>> actions;
-    size_t position;
+    size_t position = 0;
 };
 
 #endif // COMMAND_H
