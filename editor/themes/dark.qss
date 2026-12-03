@@ -78,3 +78,7 @@ QToolButton:disabled {
     color: #555555;
     background-color: transparent;
 }
+
+QPlainTextEdit {
+    background-color: #063653;
+}
