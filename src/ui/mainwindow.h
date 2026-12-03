@@ -6,18 +6,33 @@
 #include <QMenu>
 #include <qglobal.h>
 #include <qnamespace.h>
+#include <unordered_map>
+#include <vector>
 
 class QMainWindow;
 class QWidget;
 class QMenuBar;
 class QDockWidget;
 class QTabWidget;
+class QAction;
+class CUICommandInfo;
 
 class CMenu : public QMenu
 {
 public:
     explicit CMenu(const QString& title, QWidget* parent = nullptr);
     QAction* AddCommand(const std::string& name);
+
+private:
+    struct SActionInfoMapping
+    {
+        QAction* action;
+        const CUICommandInfo* info;
+    };
+
+    void UpdateActionStates();
+
+    std::vector<SActionInfoMapping> action_info_mapping;
 };
 
 struct SMenuBar
@@ -39,13 +54,19 @@ public:
     explicit CMainWindow(const CPixelBuffer& pixel_buffer, QWidget* parent = nullptr);
     virtual ~CMainWindow() = default;
 
+    bool IsPanelVisible(const std::string& id) const;
+    bool IsPanelChecked(const std::string& id) const;
+    void TogglePanel(const std::string& id);
+
 private:
-    void CreateDockWidget(const QString& title, QWidget* context, Qt::DockWidgetArea area);
+    QDockWidget* CreateDockWidget(const QString& title, QWidget* content, Qt::DockWidgetArea area, bool closable);
     void CreateTabWidget();
 
 private:
     SMenuBar menu_bar;
     QTabWidget* tab_widget;
+
+    std::unordered_map<std::string, QDockWidget*> panels;
 };
 
 #endif // MAINWINDOW_H

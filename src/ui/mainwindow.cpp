@@ -10,6 +10,7 @@
 #include <QMainWindow>
 #include <QMenu>
 #include <QMenuBar>
+#include <QTabBar>
 #include <QWidget>
 #include <qaction.h>
 #include <qdockwidget.h>
@@ -19,10 +20,12 @@
 #include <qnamespace.h>
 #include <qtabwidget.h>
 #include <qwidget.h>
+#include <string>
 
 CMenu::CMenu(const QString& title, QWidget* parent)
     : QMenu(title, parent)
 {
+    connect(this, &QMenu::aboutToShow, this, &CMenu::UpdateActionStates);
 }
 
 QAction* CMenu::AddCommand(const std::string& name)
@@ -36,6 +39,7 @@ QAction* CMenu::AddCommand(const std::string& name)
     }
 
     QAction* action = new QAction(this);
+    action->setCheckable(command_info->GetType() == CUICommandInfo::EType::Toggle);
     action->setText(QString::fromStdString(command_info->GetLabel()));
     action->setToolTip(QString::fromStdString(command_info->GetTooltip()));
     action->setShortcut(QKeySequence::fromString(QString::fromStdString(command_info->GetShortcut())));
@@ -44,7 +48,24 @@ QAction* CMenu::AddCommand(const std::string& name)
         { CEditor::Get().GetUICommandList().Execute(*command_info); });
 
     addAction(action);
+    action_info_mapping.emplace_back(action, command_info);
     return action;
+}
+
+void CMenu::UpdateActionStates()
+{
+    const CEditor& editor = CEditor::Get();
+    for (const auto& mapping : action_info_mapping)
+    {
+        const bool is_executable = editor.GetUICommandList().CanExecute(*mapping.info);
+        mapping.action->setEnabled(is_executable);
+
+        if (mapping.action->isCheckable())
+        {
+            const bool is_checked = editor.GetUICommandList().IsChecked(*mapping.info);
+            mapping.action->setChecked(is_checked);
+        }
+    }
 }
 
 void SMenuBar::Initialize(QMainWindow* main_window)
@@ -66,7 +87,12 @@ void SMenuBar::Initialize(QMainWindow* main_window)
     menu_bar_edit->AddCommand("edit.copy");
     menu_bar_edit->AddCommand("edit.paste");
     menu_bar_edit->AddCommand("edit.preferences");
-    menu_bar_view = new CMenu("&View", menu_bar);
+    menu_bar_view = new CMenu("&Window", menu_bar);
+
+    menu_bar_view->AddCommand("window.toolbar");
+    menu_bar_view->AddCommand("window.properties");
+    menu_bar_view->AddCommand("window.console");
+
     menu_bar_help = new CMenu("&Help", menu_bar);
     // menu_bar_help->AddCommand("about.help");
 
@@ -91,23 +117,70 @@ CMainWindow::CMainWindow(const CPixelBuffer& pixel_buffer, QWidget* parent)
     tab_widget->addTab(new CCanvasWidget(pixel_buffer), "untitled.png");
 
     setCentralWidget(tab_widget);
-    CreateDockWidget("", new CToolPanel(this), Qt::LeftDockWidgetArea);
-    CreateDockWidget("Properties", new CPropertyPanel(this), Qt::RightDockWidgetArea);
+    panels.try_emplace("window.toolbar", CreateDockWidget("Tools", new CToolPanel(this), Qt::LeftDockWidgetArea, true));
+    panels.try_emplace("window.properties", CreateDockWidget("Properties", new CPropertyPanel(this), Qt::RightDockWidgetArea, true));
     auto output_log_panel = new COutputLogPanel();
-    CreateDockWidget("Output Log", output_log_panel, Qt::BottomDockWidgetArea);
+    panels.try_emplace("window.console", CreateDockWidget("Output Log", output_log_panel, Qt::BottomDockWidgetArea, true));
 
     connect(CEditor::Get().GetLogRelay(), &CLogRelay::MessageLogged, output_log_panel, [output_log_panel](int level, const QString& text)
         { output_log_panel->AddLogMessage(static_cast<ELogLevel>(level), text.toStdString()); });
 }
 
-void CMainWindow::CreateDockWidget(const QString& title, QWidget* context, Qt::DockWidgetArea area)
+bool CMainWindow::IsPanelVisible(const std::string& id) const
+{
+    auto panel = panels.find(id);
+    if (panel == panels.end())
+    {
+        ZENO_LOG(Warning, "No panel with id '%s' was found.", id.c_str())
+        return false;
+    }
+    return !panel->second->isHidden();
+}
+
+bool CMainWindow::IsPanelChecked(const std::string& id) const
+{
+    return true;
+}
+
+void CMainWindow::TogglePanel(const std::string& id)
+{
+    auto panel = panels.find(id);
+    if (panel == panels.end())
+    {
+        ZENO_LOG(Warning, "No panel with id '%s' was found.", id.c_str())
+        return;
+    }
+    const bool is_hidden = panel->second->isHidden();
+    panel->second->setHidden(!is_hidden);
+}
+
+QDockWidget* CMainWindow::CreateDockWidget(const QString& title, QWidget* content, Qt::DockWidgetArea area, bool closable)
 {
     auto dock = new QDockWidget(title, this);
-    dock->setWidget(context);
-    dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
-    dock->setAllowedAreas(Qt::LeftDockWidgetArea);
+    dock->setObjectName(title);
+    dock->setAllowedAreas(area);
+    dock->setFeatures(closable ? QDockWidget::DockWidgetClosable : QDockWidget::NoDockWidgetFeatures);
+
     dock->setTitleBarWidget(new QWidget(dock));
+
+    auto tabs = new QTabWidget(dock);
+    tabs->setDocumentMode(true);
+    tabs->tabBar()->setExpanding(false);
+    tabs->addTab(content, title);
+
+    if (closable)
+    {
+        tabs->setTabsClosable(true);
+        connect(tabs, &QTabWidget::tabCloseRequested, dock,
+            [dock](int)
+            {
+                dock->close();
+            });
+    }
+
+    dock->setWidget(tabs);
     addDockWidget(area, dock);
+    return dock;
 }
 
 void CMainWindow::CreateTabWidget()

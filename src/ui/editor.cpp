@@ -31,6 +31,11 @@ bool CEditor::Initialize()
     registry->RegisterCommand("edit.paste", "&Paste", "", "Ctrl+V");
     registry->RegisterCommand("edit.preferences", "&Preferences...", "", "Ctrl+V");
 
+    const CUICommandInfo& toolbar_cmd = registry->RegisterCommand("window.toolbar", "Toolbar", "", "", CUICommandInfo::EType::Toggle);
+
+    const CUICommandInfo& properties_cmd = registry->RegisterCommand("window.properties", "Properties", "", "", CUICommandInfo::EType::Toggle);
+    const CUICommandInfo& console_cmd = registry->RegisterCommand("window.console", "Console Log", "", "", CUICommandInfo::EType::Toggle);
+
     registry->RegisterCommand("help.about", "About", "", "");
 
     command_list = std::make_unique<CUICommandList>();
@@ -38,6 +43,21 @@ bool CEditor::Initialize()
     command_list->Map(exit_cmd, []
         { QApplication::quit(); }, []
         { return true; });
+
+    command_list->Map(toolbar_cmd, [this]
+        { main_window->TogglePanel("window.toolbar"); }, []
+        { return true; }, [this]
+        { return main_window->IsPanelVisible("window.toolbar"); });
+
+    command_list->Map(properties_cmd, [this]
+        { main_window->TogglePanel("window.properties"); }, []
+        { return true; }, [this]
+        { return main_window->IsPanelVisible("window.properties"); });
+
+    command_list->Map(console_cmd, [this]
+        { main_window->TogglePanel("window.console"); }, []
+        { return true; }, [this]
+        { return main_window->IsPanelVisible("window.console"); });
 
     pixel_buffer = std::make_unique<CPixelBuffer>(32, 32);
 
