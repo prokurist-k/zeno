@@ -1,4 +1,5 @@
 #include "canvaswidget.h"
+#include "documents/document.h"
 #include "editor.h"
 #include "logging/log.h"
 #include "logging/qtsink.h"
@@ -102,8 +103,9 @@ void SMenuBar::Initialize(QMainWindow* main_window)
     menu_bar->addMenu(menu_bar_help);
 }
 
-CMainWindow::CMainWindow(const CPixelBuffer& pixel_buffer, QWidget* parent)
+CMainWindow::CMainWindow(CDocument& doc, QWidget* parent)
     : QMainWindow(parent)
+    , document(doc)
 {
     setWindowTitle("zeno pixel editor");
     resize(1280, 720);
@@ -114,16 +116,25 @@ CMainWindow::CMainWindow(const CPixelBuffer& pixel_buffer, QWidget* parent)
     tab_widget->setTabsClosable(true);
     tab_widget->setMovable(true);
     tab_widget->setElideMode(Qt::ElideRight);
-    tab_widget->addTab(new CCanvasWidget(pixel_buffer), "untitled.png");
+    CCanvasWidget* canvas = new CCanvasWidget(document.GetPixelBuffer());
+    document.SetOnChanged([canvas]
+        { canvas->update(); });
+    tab_widget->addTab(canvas, "untitled.png");
 
     setCentralWidget(tab_widget);
     panels.try_emplace("window.toolbar", CreateDockWidget("Tools", new CToolPanel(this), Qt::LeftDockWidgetArea, true));
     panels.try_emplace("window.properties", CreateDockWidget("Properties", new CPropertyPanel(this), Qt::RightDockWidgetArea, true));
     auto output_log_panel = new COutputLogPanel();
+
     panels.try_emplace("window.console", CreateDockWidget("Output Log", output_log_panel, Qt::BottomDockWidgetArea, true));
 
     connect(CEditor::Get().GetLogRelay(), &CLogRelay::MessageLogged, output_log_panel, [output_log_panel](int level, const QString& text)
         { output_log_panel->AddLogMessage(static_cast<ELogLevel>(level), text.toStdString()); });
+}
+
+CMainWindow::~CMainWindow()
+{
+    document.SetOnChanged({});
 }
 
 bool CMainWindow::IsPanelVisible(const std::string& id) const

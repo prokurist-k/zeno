@@ -1,14 +1,18 @@
 #ifndef PENCIL_TOOL_H
 #define PENCIL_TOOL_H
 
+#include "../actions/stroke_action.h"
+#include "../documents/document.h"
 #include "../math/color.h"
 #include "../math/point.h"
 #include "tool.h"
+#include <cstdint>
+#include <map>
 
 class CPencilTool : public ITool
 {
 public:
-    CPencilTool(SToolContext& tool_context);
+    CPencilTool(CDocument& doc);
 
     virtual void OnPress(const std::optional<SPoint>& pixel) override;
     virtual void OnMove(const std::optional<SPoint>& pixel) override;
@@ -18,9 +22,10 @@ private:
     void PaintPixel(const SPoint& pixel, const SColor& color);
 
 private:
-    SToolContext& context;
-
+    CDocument& document;
     std::optional<SPoint> last_pixel;
+
+    std::map<uint32_t, SPixelInfo> pixel_map;
 };
 
 #endif // PENCIL_TOOL_H

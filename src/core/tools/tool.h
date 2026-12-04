@@ -2,17 +2,7 @@
 #define TOOL_H
 
 #include "../math/point.h"
-#include "../pixelbuffer.h"
 #include <optional>
-
-struct SToolContext
-{
-    SToolContext(CPixelBuffer& b)
-        : buffer(b)
-    {
-    }
-    CPixelBuffer& buffer;
-};
 
 class ITool
 {

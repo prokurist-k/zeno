@@ -1,7 +1,7 @@
 #ifndef DASHBOARD_H
 #define DASHBOARD_H
 
-#include "../core/pixelbuffer.h"
+#include "../core/documents/document.h"
 #include "../core/tools/pencil_tool.h"
 #include "../core/tools/tool.h"
 #include "mainwindow.h"
@@ -62,11 +62,11 @@ private:
 private:
     std::unique_ptr<CUICommandRegistry> registry;
     std::unique_ptr<CUICommandList> command_list;
-    std::unique_ptr<CPixelBuffer> pixel_buffer;
-    std::unique_ptr<SToolContext> context;
     std::unique_ptr<CPencilTool> pencil_tool;
     std::unique_ptr<CThemeManager> theme_manager;
     std::unique_ptr<CMainWindow> main_window;
+
+    std::unique_ptr<CDocument> document;
 
     ITool* current_tool = nullptr;
 

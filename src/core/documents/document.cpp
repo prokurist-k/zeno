@@ -11,3 +11,43 @@ CDocument::~CDocument()
 {
     pixel_buffer.reset();
 }
+
+void CDocument::SetOnChanged(std::function<void()> func)
+{
+    on_changed = std::move(func);
+}
+
+void CDocument::NotifyChanged()
+{
+    if (on_changed)
+    {
+        on_changed();
+    }
+}
+
+void CDocument::PushAction(std::unique_ptr<IEditAction> action)
+{
+    undo_stack.Push(std::move(action));
+}
+
+bool CDocument::CanUndo() const
+{
+    return undo_stack.CanUndo();
+}
+
+bool CDocument::CanRedo() const
+{
+    return undo_stack.CanRedo();
+}
+
+void CDocument::Undo()
+{
+    undo_stack.Undo();
+    NotifyChanged();
+}
+
+void CDocument::Redo()
+{
+    undo_stack.Redo();
+    NotifyChanged();
+}

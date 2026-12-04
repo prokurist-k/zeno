@@ -1,7 +1,6 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include "../core/pixelbuffer.h"
 #include <QMainWindow>
 #include <QMenu>
 #include <qglobal.h>
@@ -9,6 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
+class CDocument;
 class QMainWindow;
 class QWidget;
 class QMenuBar;
@@ -51,8 +51,8 @@ class CMainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit CMainWindow(const CPixelBuffer& pixel_buffer, QWidget* parent = nullptr);
-    virtual ~CMainWindow() = default;
+    explicit CMainWindow(CDocument& doc, QWidget* parent = nullptr);
+    virtual ~CMainWindow();
 
     bool IsPanelVisible(const std::string& id) const;
     bool IsPanelChecked(const std::string& id) const;
@@ -65,6 +65,8 @@ private:
 private:
     SMenuBar menu_bar;
     QTabWidget* tab_widget;
+
+    CDocument& document;
 
     std::unordered_map<std::string, QDockWidget*> panels;
 };

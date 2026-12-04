@@ -1,10 +1,9 @@
+#include "documents/document.h"
 #include "editor.h"
 #include "logging/log.h"
 #include "logging/qtsink.h"
-#include "pixelbuffer.h"
 #include "theme/theme_manager.h"
 #include "tools/pencil_tool.h"
-#include "tools/tool.h"
 #include "uicommands.h"
 #include <mainwindow.h>
 #include <memory>
@@ -24,8 +23,8 @@ bool CEditor::Initialize()
     registry->RegisterCommand("file.save", "&Save", "Save the current file", "Ctrl+S");
     const CUICommandInfo& exit_cmd = registry->RegisterCommand("file.exit", "E&xit", "Close the application", "Ctrl+Q");
 
-    registry->RegisterCommand("edit.undo", "&Undo", "", "Ctrl+Z");
-    registry->RegisterCommand("edit.redo", "&Redo", "", "Ctrl+Y");
+    const CUICommandInfo& undo_cmd = registry->RegisterCommand("edit.undo", "&Undo", "", "Ctrl+Z");
+    const CUICommandInfo& redo_cmd = registry->RegisterCommand("edit.redo", "&Redo", "", "Ctrl+Y");
     registry->RegisterCommand("edit.undohistory", "Undo History", "", "");
     registry->RegisterCommand("edit.copy", "&Copy", "", "Ctrl+C");
     registry->RegisterCommand("edit.paste", "&Paste", "", "Ctrl+V");
@@ -44,6 +43,14 @@ bool CEditor::Initialize()
         { QApplication::quit(); }, []
         { return true; });
 
+    command_list->Map(undo_cmd, [this]
+        { document->Undo(); }, [this]
+        { return document && document->CanUndo(); });
+
+    command_list->Map(redo_cmd, [this]
+        { document->Redo(); }, [this]
+        { return document && document->CanRedo(); });
+
     command_list->Map(toolbar_cmd, [this]
         { main_window->TogglePanel("window.toolbar"); }, []
         { return true; }, [this]
@@ -59,16 +66,15 @@ bool CEditor::Initialize()
         { return true; }, [this]
         { return main_window->IsPanelVisible("window.console"); });
 
-    pixel_buffer = std::make_unique<CPixelBuffer>(32, 32);
+    document = std::make_unique<CDocument>(32, 32);
 
-    context = std::make_unique<SToolContext>(*pixel_buffer);
-    pencil_tool = std::make_unique<CPencilTool>(*context);
+    pencil_tool = std::make_unique<CPencilTool>(*document);
     SetCurrentTool(*pencil_tool);
 
     theme_manager = std::make_unique<CThemeManager>();
     theme_manager->SetTheme(ETheme::Dark);
 
-    main_window = std::make_unique<CMainWindow>(*pixel_buffer);
+    main_window = std::make_unique<CMainWindow>(*document);
     main_window->show();
 
     ZENO_LOG(Log, "Editor initialized successfully.")
@@ -81,8 +87,7 @@ void CEditor::Shutdown()
     main_window.reset();
     theme_manager.reset();
     pencil_tool.reset();
-    context.reset();
-    pixel_buffer.reset();
+    document.reset();
     command_list.reset();
     registry.reset();
 }
