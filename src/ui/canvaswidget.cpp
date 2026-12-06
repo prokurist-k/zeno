@@ -37,8 +37,11 @@ void CCanvasWidget::mouseReleaseEvent(QMouseEvent* event)
 
 void CCanvasWidget::mousePressEvent(QMouseEvent* event)
 {
-    CEditor::Get().GetCurrentTool().OnPress(ScreenToPixel(event->pos()));
-    update();
+    if (event->button() & Qt::LeftButton)
+    {
+        CEditor::Get().GetCurrentTool().OnPress(ScreenToPixel(event->pos()));
+        update();
+    }
 }
 
 void CCanvasWidget::mouseMoveEvent(QMouseEvent* event)

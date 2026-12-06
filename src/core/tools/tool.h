@@ -1,8 +1,14 @@
 #ifndef TOOL_H
 #define TOOL_H
 
+#include "../math/color.h"
 #include "../math/point.h"
 #include <optional>
+
+struct SToolSettings
+{
+    SColor stroke_color = SColor::black;
+};
 
 class ITool
 {

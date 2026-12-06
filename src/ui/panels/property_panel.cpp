@@ -8,8 +8,6 @@ CPropertyPanel::CPropertyPanel(QWidget* parent)
 {
     main_layout = new QVBoxLayout(this);
 
-    main_layout->setContentsMargins(4, 4, 4, 4);
-    main_layout->setSpacing(4);
-
-    main_layout->addWidget(new CHueSlider(this), 0);
+    main_layout->addWidget(new CColorPicker(this), 0);
+    main_layout->addStretch(1);
 }

@@ -56,12 +56,18 @@ public:
         return log_relay;
     }
 
+    SToolSettings GetToolSettings() const
+    {
+        return tool_settings;
+    }
+
 private:
     CEditor() = default;
 
 private:
     std::unique_ptr<CUICommandRegistry> registry;
     std::unique_ptr<CUICommandList> command_list;
+    SToolSettings tool_settings;
     std::unique_ptr<CPencilTool> pencil_tool;
     std::unique_ptr<CThemeManager> theme_manager;
     std::unique_ptr<CMainWindow> main_window;

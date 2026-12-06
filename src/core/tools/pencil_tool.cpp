@@ -9,8 +9,9 @@
 #include <optional>
 #include <vector>
 
-CPencilTool::CPencilTool(CDocument& doc)
+CPencilTool::CPencilTool(CDocument& doc, const SToolSettings& settings)
     : document(doc)
+    , tool_settings(settings)
 {
 }
 
@@ -21,7 +22,7 @@ void CPencilTool::OnPress(const std::optional<SPoint>& pixel)
     last_pixel = pixel;
     if (pixel.has_value())
     {
-        PaintPixel(*pixel, SColor::red);
+        PaintPixel(*pixel, tool_settings.stroke_color);
     }
 }
 
@@ -32,12 +33,12 @@ void CPencilTool::OnMove(const std::optional<SPoint>& pixel)
         std::vector<SPoint> pixels = Raster::Line(*last_pixel, *pixel);
         for (const SPoint& p : pixels)
         {
-            PaintPixel(p, SColor::red);
+            PaintPixel(p, tool_settings.stroke_color);
         }
     }
     else if (pixel.has_value())
     {
-        PaintPixel(*pixel, SColor::red);
+        PaintPixel(*pixel, tool_settings.stroke_color);
     }
     last_pixel = pixel;
 }

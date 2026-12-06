@@ -68,7 +68,7 @@ bool CEditor::Initialize()
 
     document = std::make_unique<CDocument>(32, 32);
 
-    pencil_tool = std::make_unique<CPencilTool>(*document);
+    pencil_tool = std::make_unique<CPencilTool>(*document, tool_settings);
     SetCurrentTool(*pencil_tool);
 
     theme_manager = std::make_unique<CThemeManager>();
