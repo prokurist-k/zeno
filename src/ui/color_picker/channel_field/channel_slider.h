@@ -2,6 +2,7 @@
 #define CHANNEL_SLIDER_H
 
 #include <QWidget>
+#include <qbrush.h>
 
 class CChannelSlider : public QWidget
 {
@@ -11,7 +12,8 @@ public:
 
     int GetValue() const;
     void SetValue(int v);
-    void SetGradient(QColor from, QColor to);
+    void SetGradient(const QColor& from, const QColor& to);
+    void SetGradient(const QGradientStops& stops);
 
 signals:
     void OnValueChanged(int value);
@@ -28,6 +30,7 @@ private:
     int value = 0;
     QColor color_from = Qt::black;
     QColor color_to = Qt::white;
+    QGradientStops gradient_stops;
 };
 
 #endif // CHANNEL_SLIDER_H

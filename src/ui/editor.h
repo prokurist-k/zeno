@@ -9,6 +9,7 @@
 #include "uicommands.h"
 #include <cassert>
 #include <memory>
+#include <qcolor.h>
 
 class CEditor
 {
@@ -56,7 +57,7 @@ public:
         return log_relay;
     }
 
-    SToolSettings GetToolSettings() const
+    SToolSettings& GetToolSettings()
     {
         return tool_settings;
     }

@@ -35,7 +35,12 @@ void CChannelField::SetValue(int v)
     slider->SetValue(v);
 }
 
-void CChannelField::SetGradient(QColor from, QColor to)
+void CChannelField::SetGradient(const QColor& from, const QColor& to)
 {
-    slider->SetGradient(std::move(from), std::move(to));
+    slider->SetGradient(from, to);
+}
+
+void CChannelField::SetGradient(const QGradientStops& stops)
+{
+    slider->SetGradient(stops);
 }

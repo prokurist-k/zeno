@@ -1,6 +1,8 @@
 #include "channel_field/channel_field.h"
 #include "color_picker.h"
 #include "color_picker/color_preview.h"
+#include "editor.h"
+#include "math/color.h"
 #include <QLabel>
 #include <QMessageBox>
 #include <QVBoxLayout>
@@ -154,6 +156,7 @@ void CColorPicker::SetHsva(int h, int s, int v, int a)
     val = v;
     alpha = a;
     color = QColor::fromHsv(hue, sat, val, alpha);
+    CEditor::Get().GetToolSettings().stroke_color = SColor(color.red(), color.green(), color.blue(), color.alpha());
     UpdateBoxes();
     new_color_preview->SetColor(color);
 }
@@ -201,7 +204,13 @@ void CColorPicker::UpdateGradients()
     channel_field_b->SetGradient(QColor(color.red(), color.green(), 0), QColor(color.red(), color.green(), 255));
     channel_field_a->SetGradient(QColor(color.red(), color.green(), color.blue(), 0), QColor(color.red(), color.green(), color.blue(), 255));
 
-    channel_field_h->SetGradient(QColor::fromHsv(0, sat, val), QColor::fromHsv(359, sat, val));
+    QGradientStops hue_stops;
+    for (int i = 0; i <= 6; ++i)
+    {
+        hue_stops.append({ i / 6.0, QColor::fromHsv(i * 60 % 360, sat, val) });
+    }
+    channel_field_h->SetGradient(hue_stops);
+    // channel_field_h->SetGradient(QColor::fromHsv(0, sat, val), QColor::fromHsv(359, sat, val));
     channel_field_s->SetGradient(QColor::fromHsv(hue, 0, val), QColor::fromHsv(hue, 255, val));
     channel_field_v->SetGradient(QColor::fromHsv(hue, sat, 0), QColor::fromHsv(hue, sat, 255));
 }

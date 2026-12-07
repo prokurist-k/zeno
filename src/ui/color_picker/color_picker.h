@@ -3,6 +3,7 @@
 
 #include <QBoxLayout>
 #include <QWidget>
+#include <qtmetamacros.h>
 
 class CChannelSpinBox;
 class CColorPreview;

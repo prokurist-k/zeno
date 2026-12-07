@@ -2,6 +2,7 @@
 #define CHANNEL_FIELD_H
 
 #include <QWidget>
+#include <qbrush.h>
 
 class CChannelSpinBox;
 class CChannelSlider;
@@ -13,7 +14,8 @@ public:
     explicit CChannelField(int max_value, QWidget* parent = nullptr);
 
     void SetValue(int v);
-    void SetGradient(QColor from, QColor to);
+    void SetGradient(const QColor& from, const QColor& to);
+    void SetGradient(const QGradientStops& stops);
 
 signals:
     void OnValueChanged(int value);

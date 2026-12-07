@@ -1,7 +1,6 @@
 #include "channel_slider.h"
 #include <QMouseEvent>
 #include <QtGlobal>
-#include <qcolor.h>
 #include <qpainter.h>
 
 CChannelSlider::CChannelSlider(int max_value, QWidget* parent)
@@ -27,10 +26,15 @@ void CChannelSlider::SetValue(int v)
     emit OnValueChanged(value);
 }
 
-void CChannelSlider::SetGradient(QColor from, QColor to)
+void CChannelSlider::SetGradient(const QColor& from, const QColor& to)
 {
-    color_from = std::move(from);
-    color_to = std::move(to);
+    SetGradient(QGradientStops { { 0.0, from }, { 1.0, to } });
+}
+
+void CChannelSlider::SetGradient(const QGradientStops& stops)
+{
+    gradient_stops = stops;
+    update();
 }
 
 void CChannelSlider::paintEvent(QPaintEvent* e)
@@ -39,10 +43,7 @@ void CChannelSlider::paintEvent(QPaintEvent* e)
     QPainter p(this);
 
     QLinearGradient grad(0, 0, width(), 0);
-
-    grad.setColorAt(0.0, color_from);
-    grad.setColorAt(1.0, color_to);
-
+    grad.setStops(gradient_stops);
     p.fillRect(rect(), grad);
 
     int x = value * (width() - 1) / max;
