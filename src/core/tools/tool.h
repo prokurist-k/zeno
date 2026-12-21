@@ -27,6 +27,7 @@ public:
     virtual void OnPress(const std::optional<SPointInt>& pixel) = 0;
     virtual void OnMove(const std::optional<SPointInt>& pixel) = 0;
     virtual void OnRelease() = 0;
+    virtual void Cancel() = 0;
 };
 
 #endif // TOOL_H

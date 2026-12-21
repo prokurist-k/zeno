@@ -29,8 +29,9 @@ QSize CCanvasWidget::sizeHint() const
 
 void CCanvasWidget::mouseReleaseEvent(QMouseEvent* event)
 {
-    if (event->button() == Qt::LeftButton)
+    if (is_drawing && event->button() == Qt::LeftButton)
     {
+        is_drawing = false;
         CEditor::Get().GetCurrentTool().OnRelease();
         update();
     }
@@ -42,8 +43,9 @@ void CCanvasWidget::mouseReleaseEvent(QMouseEvent* event)
 
 void CCanvasWidget::mousePressEvent(QMouseEvent* event)
 {
-    if (!panning && event->button() == Qt::LeftButton)
+    if (!panning && !is_drawing && event->button() == Qt::LeftButton)
     {
+        is_drawing = true;
         CEditor::Get().GetCurrentTool().OnPress(ScreenToPixel(event->pos()));
         update();
     }
@@ -52,12 +54,18 @@ void CCanvasWidget::mousePressEvent(QMouseEvent* event)
         panning = true;
         last_mouse_position = event->pos();
     }
+    else if (is_drawing && event->button() == Qt::RightButton)
+    {
+        is_drawing = false;
+        CEditor::Get().GetCurrentTool().Cancel();
+        update();
+    }
 }
 
 void CCanvasWidget::mouseMoveEvent(QMouseEvent* event)
 {
     const Qt::MouseButtons buttons = event->buttons();
-    if (!panning && buttons & Qt::LeftButton)
+    if (!panning && is_drawing && buttons & Qt::LeftButton)
     {
         CEditor::Get().GetCurrentTool().OnMove(ScreenToPixel(event->pos()));
         update();

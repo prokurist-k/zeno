@@ -17,6 +17,7 @@ public:
     virtual void OnPress(const std::optional<SPointInt>& pixel) override;
     virtual void OnMove(const std::optional<SPointInt>& pixel) override;
     virtual void OnRelease() override;
+    virtual void Cancel() override;
 
 private:
     void PaintPixel(const SPointInt& center, const SColor& color);

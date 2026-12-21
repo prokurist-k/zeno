@@ -64,6 +64,20 @@ void CPencilTool::OnRelease()
     last_pixel.reset();
 }
 
+void CPencilTool::Cancel()
+{
+    CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
+    const int32_t width = pixel_buffer.GetWidth();
+    for (const auto& [key, pixel_info] : pixel_map)
+    {
+        const uint32_t x = key % width;
+        const uint32_t y = key / width;
+
+        pixel_buffer.SetPixel(SPointInt(x, y), pixel_info.old_color);
+    }
+    pixel_map.clear();
+}
+
 void CPencilTool::PaintPixel(const SPointInt& center, const SColor& color)
 {
     const int32_t size = static_cast<int32_t>(tool_settings.pencil_size);

@@ -34,6 +34,7 @@ private:
     QSize GetTargetSize() const;
     QPoint GetImageOrigin() const;
 
+    bool is_drawing = false;
     bool panning = false;
     QPoint last_mouse_position;
     QPoint pan_offset;
