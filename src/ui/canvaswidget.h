@@ -22,9 +22,10 @@ protected:
     virtual void mouseReleaseEvent(QMouseEvent* event) override;
     virtual void mousePressEvent(QMouseEvent* event) override;
     virtual void mouseMoveEvent(QMouseEvent* event) override;
+    virtual void wheelEvent(QWheelEvent* event) override;
     virtual void paintEvent(QPaintEvent* event) override;
     const CPixelBuffer& buffer;
-    int zoom = 16;
+    double zoom = 16.0;
 
 private:
     void DrawCheckerboard(QPainter& painter, const QRect& target_rect) const;
@@ -32,6 +33,10 @@ private:
     QPointF ScreenToCanvas(QPointF screen_pos) const;
     QSize GetTargetSize() const;
     QPoint GetImageOrigin() const;
+
+    bool panning = false;
+    QPoint last_mouse_position;
+    QPoint pan_offset;
 };
 
 #endif // CANVASWIDGET_H

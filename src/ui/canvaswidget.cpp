@@ -6,6 +6,7 @@
 #include "math/point.h"
 #include "pixelbuffer.h"
 #include <QMouseEvent>
+#include <algorithm>
 #include <optional>
 #include <qglobal.h>
 #include <qimage.h>
@@ -28,29 +29,62 @@ QSize CCanvasWidget::sizeHint() const
 
 void CCanvasWidget::mouseReleaseEvent(QMouseEvent* event)
 {
-    if (event->button() & Qt::LeftButton)
+    if (event->button() == Qt::LeftButton)
     {
         CEditor::Get().GetCurrentTool().OnRelease();
         update();
+    }
+    else if (event->button() == Qt::MiddleButton)
+    {
+        panning = false;
     }
 }
 
 void CCanvasWidget::mousePressEvent(QMouseEvent* event)
 {
-    if (event->button() & Qt::LeftButton)
+    if (!panning && event->button() == Qt::LeftButton)
     {
         CEditor::Get().GetCurrentTool().OnPress(ScreenToPixel(event->pos()));
         update();
+    }
+    else if (event->button() == Qt::MiddleButton)
+    {
+        panning = true;
+        last_mouse_position = event->pos();
     }
 }
 
 void CCanvasWidget::mouseMoveEvent(QMouseEvent* event)
 {
-    if (event->buttons() & Qt::LeftButton)
+    const Qt::MouseButtons buttons = event->buttons();
+    if (!panning && buttons & Qt::LeftButton)
     {
         CEditor::Get().GetCurrentTool().OnMove(ScreenToPixel(event->pos()));
         update();
     }
+    if (panning)
+    {
+        const QPoint delta = event->pos() - last_mouse_position;
+        pan_offset += delta;
+        last_mouse_position = event->pos();
+        update();
+    }
+}
+
+void CCanvasWidget::wheelEvent(QWheelEvent* event)
+{
+    if (event->angleDelta().y() > 0)
+    {
+        zoom *= 1.25;
+    }
+    else if (event->angleDelta().y() < 0)
+    {
+        zoom /= 1.25;
+    }
+    zoom = std::clamp(zoom, 0.25, 32.0);
+
+    update();
+    event->accept();
 }
 
 void CCanvasWidget::paintEvent(QPaintEvent* event)
@@ -134,8 +168,8 @@ QSize CCanvasWidget::GetTargetSize() const
 
 QPoint CCanvasWidget::GetImageOrigin() const
 {
-    const int origin_x = ((width() - GetTargetSize().width()) / 2);
-    const int origin_y = ((height() - GetTargetSize().height()) / 2);
+    const int origin_x = ((width() - GetTargetSize().width()) / 2) + pan_offset.x();
+    const int origin_y = ((height() - GetTargetSize().height()) / 2) + pan_offset.y();
 
     return QPoint(origin_x, origin_y);
 }
