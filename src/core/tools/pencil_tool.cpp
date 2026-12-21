@@ -5,6 +5,7 @@
 #include "math/point.h"
 #include "pencil_tool.h"
 #include "pixelbuffer.h"
+#include "tools/tool.h"
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -65,13 +66,27 @@ void CPencilTool::OnRelease()
 
 void CPencilTool::PaintPixel(const SPointInt& center, const SColor& color)
 {
-    const int32_t size = static_cast<int32_t>(tool_settings.brush_size);
+    const int32_t size = static_cast<int32_t>(tool_settings.pencil_size);
     const int32_t offset = size / 2;
+
+    const double circle_center = (size - 1) * 0.5;
+    const double radius = size * 0.5 - 0.2;
+    const double radius_sq = radius * radius;
 
     for (int32_t dy = 0; dy < size; ++dy)
     {
         for (int32_t dx = 0; dx < size; ++dx)
         {
+            if (tool_settings.pencile_shape == EPencilShape::circle)
+            {
+                const double dist_x = dx - circle_center;
+                const double dist_y = dy - circle_center;
+                if (dist_x * dist_x + dist_y * dist_y > radius_sq)
+                {
+                    continue;
+                }
+            }
+
             uint32_t x = center.x - offset + dx;
             uint32_t y = center.y - offset + dy;
             PaintSinglePixel(SPointInt(x, y), color);

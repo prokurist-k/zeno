@@ -5,6 +5,7 @@
 #include <QWidget>
 
 class QSpinBox;
+class QComboBox;
 
 class QSlider;
 
@@ -16,6 +17,7 @@ public:
 private:
     QSlider* size_slider;
     QSpinBox* size_spin_box;
+    QComboBox* shape_combo_box;
 
     SToolSettings& tool_settings;
 };

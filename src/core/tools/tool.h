@@ -6,10 +6,17 @@
 #include <cstdint>
 #include <optional>
 
+enum class EPencilShape
+{
+    square,
+    circle
+};
+
 struct SToolSettings
 {
     SColor stroke_color = SColor::black;
-    uint32_t brush_size = 16;
+    uint32_t pencil_size = 16;
+    EPencilShape pencile_shape = EPencilShape::square;
 };
 
 class ITool
