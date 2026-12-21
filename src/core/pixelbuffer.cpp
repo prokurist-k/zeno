@@ -31,7 +31,7 @@ void CPixelBuffer::SetPixel(const int32_t x, const int32_t y, const SColor& c)
     data[index] = c;
 }
 
-void CPixelBuffer::SetPixel(const SPoint& point, const SColor& c)
+void CPixelBuffer::SetPixel(const SPointInt& point, const SColor& c)
 {
     SetPixel(point.x, point.y, c);
 }
@@ -42,12 +42,12 @@ SColor CPixelBuffer::GetPixel(const int32_t x, const int32_t y) const
     return data[GetIndex(x, y)];
 }
 
-SColor CPixelBuffer::GetPixel(const SPoint& point) const
+SColor CPixelBuffer::GetPixel(const SPointInt& point) const
 {
     return GetPixel(point.x, point.y);
 }
 
-std::optional<SPoint> CPixelBuffer::GetCoordinates(const size_t index) const
+std::optional<SPointInt> CPixelBuffer::GetCoordinates(const size_t index) const
 {
     if (index >= data.size())
     {
@@ -57,7 +57,7 @@ std::optional<SPoint> CPixelBuffer::GetCoordinates(const size_t index) const
     const size_t y = index / static_cast<size_t>(width);
     const size_t x = index % static_cast<size_t>(width);
 
-    return SPoint(static_cast<int32_t>(x), static_cast<int32_t>(y));
+    return SPointInt(static_cast<int32_t>(x), static_cast<int32_t>(y));
 }
 
 std::span<SColor> CPixelBuffer::GetData()

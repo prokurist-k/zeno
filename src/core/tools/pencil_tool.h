@@ -14,17 +14,18 @@ class CPencilTool : public ITool
 public:
     CPencilTool(CDocument& doc, const SToolSettings& settings);
 
-    virtual void OnPress(const std::optional<SPoint>& pixel) override;
-    virtual void OnMove(const std::optional<SPoint>& pixel) override;
+    virtual void OnPress(const std::optional<SPointInt>& pixel) override;
+    virtual void OnMove(const std::optional<SPointInt>& pixel) override;
     virtual void OnRelease() override;
 
 private:
-    void PaintPixel(const SPoint& pixel, const SColor& color);
+    void PaintPixel(const SPointInt& center, const SColor& color);
+    void PaintSinglePixel(const SPointInt& pixel, const SColor& color);
 
 private:
     CDocument& document;
     const SToolSettings& tool_settings;
-    std::optional<SPoint> last_pixel;
+    std::optional<SPointInt> last_pixel;
 
     std::map<uint32_t, SPixelInfo> pixel_map;
 };

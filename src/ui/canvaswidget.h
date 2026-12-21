@@ -28,7 +28,8 @@ protected:
 
 private:
     void DrawCheckerboard(QPainter& painter, const QRect& target_rect) const;
-    std::optional<SPoint> ScreenToPixel(QPoint screen_pos) const;
+    std::optional<SPointInt> ScreenToPixel(QPoint screen_pos) const;
+    QPointF ScreenToCanvas(QPointF screen_pos) const;
     QSize GetTargetSize() const;
     QPoint GetImageOrigin() const;
 };

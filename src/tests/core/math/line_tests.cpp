@@ -9,41 +9,41 @@ class LineTest : public testing::Test
 public:
     struct LinePair
     {
-        SPoint start;
-        SPoint end;
+        SPointInt start;
+        SPointInt end;
     };
 
 protected:
     LinePair lines[20] = {
         // Short lines
-        LinePair { SPoint(3, 3), SPoint(3, 3) },
-        LinePair { SPoint(0, 0), SPoint(1, 0) },
+        LinePair { SPointInt(3, 3), SPointInt(3, 3) },
+        LinePair { SPointInt(0, 0), SPointInt(1, 0) },
 
         // All directions from (5, 5)
-        LinePair { SPoint(5, 5), SPoint(10, 5) },
-        LinePair { SPoint(5, 5), SPoint(0, 5) },
-        LinePair { SPoint(5, 5), SPoint(5, 10) },
-        LinePair { SPoint(5, 5), SPoint(5, 0) },
-        LinePair { SPoint(5, 5), SPoint(10, 10) },
-        LinePair { SPoint(5, 5), SPoint(0, 0) },
-        LinePair { SPoint(5, 5), SPoint(10, 0) },
-        LinePair { SPoint(5, 5), SPoint(0, 10) },
+        LinePair { SPointInt(5, 5), SPointInt(10, 5) },
+        LinePair { SPointInt(5, 5), SPointInt(0, 5) },
+        LinePair { SPointInt(5, 5), SPointInt(5, 10) },
+        LinePair { SPointInt(5, 5), SPointInt(5, 0) },
+        LinePair { SPointInt(5, 5), SPointInt(10, 10) },
+        LinePair { SPointInt(5, 5), SPointInt(0, 0) },
+        LinePair { SPointInt(5, 5), SPointInt(10, 0) },
+        LinePair { SPointInt(5, 5), SPointInt(0, 10) },
 
         // (|dx| > |dy|)
-        LinePair { SPoint(0, 0), SPoint(10, 3) },
-        LinePair { SPoint(0, 10), SPoint(10, 7) },
-        LinePair { SPoint(10, 0), SPoint(0, 3) },
-        LinePair { SPoint(10, 10), SPoint(0, 7) },
+        LinePair { SPointInt(0, 0), SPointInt(10, 3) },
+        LinePair { SPointInt(0, 10), SPointInt(10, 7) },
+        LinePair { SPointInt(10, 0), SPointInt(0, 3) },
+        LinePair { SPointInt(10, 10), SPointInt(0, 7) },
 
         // (|dy| > |dx|)
-        LinePair { SPoint(0, 0), SPoint(3, 10) },
-        LinePair { SPoint(10, 0), SPoint(7, 10) },
-        LinePair { SPoint(0, 10), SPoint(3, 0) },
-        LinePair { SPoint(10, 10), SPoint(7, 0) },
+        LinePair { SPointInt(0, 0), SPointInt(3, 10) },
+        LinePair { SPointInt(10, 0), SPointInt(7, 10) },
+        LinePair { SPointInt(0, 10), SPointInt(3, 0) },
+        LinePair { SPointInt(10, 10), SPointInt(7, 0) },
 
         // Uneven values
-        LinePair { SPoint(20, 2), SPoint(2, 17) },
-        LinePair { SPoint(5, 5), SPoint(1, 16) },
+        LinePair { SPointInt(20, 2), SPointInt(2, 17) },
+        LinePair { SPointInt(5, 5), SPointInt(1, 16) },
     };
 };
 
@@ -51,14 +51,14 @@ TEST_F(LineTest, HasExpectedSizeAndEndpoints)
 {
     for (const auto& line : lines)
     {
-        const SPoint start = line.start;
-        const SPoint end = line.end;
+        const SPointInt start = line.start;
+        const SPointInt end = line.end;
 
         SCOPED_TRACE(testing::Message() << "start=(" << start.x << "," << start.y << ") end=(" << end.x << "," << end.y << ")");
 
         const int expected_size = std::max(std::abs(end.x - start.x), std::abs(end.y - start.y)) + 1;
 
-        std::vector<SPoint> points = Raster::Line(start, end);
+        std::vector<SPointInt> points = Raster::Line(start, end);
         ASSERT_FALSE(points.empty());
 
         EXPECT_EQ(points.size(), expected_size);
@@ -70,12 +70,12 @@ TEST_F(LineTest, HasNoGaps)
 {
     for (const auto& line : lines)
     {
-        const SPoint start = line.start;
-        const SPoint end = line.end;
+        const SPointInt start = line.start;
+        const SPointInt end = line.end;
 
         SCOPED_TRACE(testing::Message() << "start=(" << start.x << "," << start.y << ") end=(" << end.x << "," << end.y << ")");
 
-        std::vector<SPoint> points = Raster::Line(start, end);
+        std::vector<SPointInt> points = Raster::Line(start, end);
         ASSERT_FALSE(points.empty());
 
         for (int i = 1; i < points.size(); ++i)
@@ -94,14 +94,14 @@ TEST_F(LineTest, IsSymmetric)
 {
     for (const auto& line : lines)
     {
-        const SPoint start = line.start;
-        const SPoint end = line.end;
+        const SPointInt start = line.start;
+        const SPointInt end = line.end;
 
         SCOPED_TRACE(testing::Message() << "start=(" << start.x << "," << start.y << ") end=(" << end.x << "," << end.y << ")");
 
-        std::vector<SPoint> forward = Raster::Line(start, end);
+        std::vector<SPointInt> forward = Raster::Line(start, end);
         ASSERT_FALSE(forward.empty());
-        std::vector<SPoint> backward = Raster::Line(end, start);
+        std::vector<SPointInt> backward = Raster::Line(end, start);
         ASSERT_FALSE(backward.empty());
 
         EXPECT_EQ(forward.size(), backward.size());

@@ -29,18 +29,19 @@ public:
     }
 
     void SetPixel(const int32_t x, const int32_t y, const SColor& c);
-    void SetPixel(const SPoint& point, const SColor& c);
+    void SetPixel(const SPointInt& point, const SColor& c);
     SColor GetPixel(const int32_t x, const int32_t y) const;
-    SColor GetPixel(const SPoint& point) const;
+    SColor GetPixel(const SPointInt& point) const;
 
-    std::optional<SPoint> GetCoordinates(const size_t index) const;
+    std::optional<SPointInt> GetCoordinates(const size_t index) const;
 
     std::span<SColor> GetData();
     std::span<const SColor> GetData() const;
 
+    bool InBounds(const int32_t x, const int32_t y) const;
+
 private:
     size_t GetIndex(const int32_t x, const int32_t y) const;
-    bool InBounds(const int32_t x, const int32_t y) const;
 
 private:
     int32_t width;

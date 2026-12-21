@@ -20,7 +20,7 @@ protected:
     static constexpr size_t default_pixel_count = default_width * default_height;
 
     PixelCase buffer_infos[4] = { { 0, 0, 0, SColor::black }, { 3, 0, 3, SColor::blue }, { 0, 1, 4, SColor::green }, { 3, 2, 11, SColor::magenta } };
-    SPoint invalid_points[6] = { { 0, -1 }, { -1, 0 }, { 4, 0 }, { 0, 3 }, { 4, 3 }, { -1, -1 } };
+    SPointInt invalid_points[6] = { { 0, -1 }, { -1, 0 }, { 4, 0 }, { 0, 3 }, { 4, 3 }, { -1, -1 } };
 };
 
 TEST_F(PixelBufferTest, ConstructorWithValidDimensions)

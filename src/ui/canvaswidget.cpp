@@ -99,7 +99,7 @@ void CCanvasWidget::DrawCheckerboard(QPainter& painter, const QRect& target_rect
     painter.restore();
 }
 
-std::optional<SPoint> CCanvasWidget::ScreenToPixel(QPoint screen_pos) const
+std::optional<SPointInt> CCanvasWidget::ScreenToPixel(QPoint screen_pos) const
 {
     int x = screen_pos.x();
     int y = screen_pos.y();
@@ -118,7 +118,13 @@ std::optional<SPoint> CCanvasWidget::ScreenToPixel(QPoint screen_pos) const
     x /= zoom;
     y /= zoom;
 
-    return SPoint(x, y);
+    return SPointInt(x, y);
+}
+
+QPointF CCanvasWidget::ScreenToCanvas(QPointF screen_pos) const
+{
+    const QPoint origin = GetImageOrigin();
+    return QPointF((screen_pos.x() - origin.x()) / static_cast<double>(zoom), (screen_pos.y() - origin.y()) / static_cast<double>(zoom));
 }
 
 QSize CCanvasWidget::GetTargetSize() const

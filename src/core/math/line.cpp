@@ -6,9 +6,9 @@
 
 namespace Raster
 {
-std::vector<SPoint> LineHorizontal(SPoint start, SPoint end)
+std::vector<SPointInt> LineHorizontal(SPointInt start, SPointInt end)
 {
-    std::vector<SPoint> points;
+    std::vector<SPointInt> points;
 
     if (start.x > end.x)
     {
@@ -37,9 +37,9 @@ std::vector<SPoint> LineHorizontal(SPoint start, SPoint end)
 
     return points;
 }
-std::vector<SPoint> LineVertical(SPoint start, SPoint end)
+std::vector<SPointInt> LineVertical(SPointInt start, SPointInt end)
 {
-    std::vector<SPoint> points;
+    std::vector<SPointInt> points;
 
     if (start.y > end.y)
     {
@@ -69,7 +69,7 @@ std::vector<SPoint> LineVertical(SPoint start, SPoint end)
     return points;
 }
 
-std::vector<SPoint> Line(SPoint start, SPoint end)
+std::vector<SPointInt> Line(SPointInt start, SPointInt end)
 {
     if (std::abs(end.x - start.x) > std::abs(end.y - start.y))
     {

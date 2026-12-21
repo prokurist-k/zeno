@@ -2,6 +2,7 @@
 #include "actions/stroke_action.h"
 #include "math/color.h"
 #include "math/line.h"
+#include "math/point.h"
 #include "pencil_tool.h"
 #include "pixelbuffer.h"
 #include <cstdint>
@@ -15,7 +16,7 @@ CPencilTool::CPencilTool(CDocument& doc, const SToolSettings& settings)
 {
 }
 
-void CPencilTool::OnPress(const std::optional<SPoint>& pixel)
+void CPencilTool::OnPress(const std::optional<SPointInt>& pixel)
 {
     pixel_map.clear();
 
@@ -26,12 +27,12 @@ void CPencilTool::OnPress(const std::optional<SPoint>& pixel)
     }
 }
 
-void CPencilTool::OnMove(const std::optional<SPoint>& pixel)
+void CPencilTool::OnMove(const std::optional<SPointInt>& pixel)
 {
     if (pixel.has_value() && last_pixel.has_value())
     {
-        std::vector<SPoint> pixels = Raster::Line(*last_pixel, *pixel);
-        for (const SPoint& p : pixels)
+        std::vector<SPointInt> pixels = Raster::Line(*last_pixel, *pixel);
+        for (const SPointInt& p : pixels)
         {
             PaintPixel(p, tool_settings.stroke_color);
         }
@@ -52,7 +53,7 @@ void CPencilTool::OnRelease()
         pixel_infos.reserve(pixel_map.size());
         for (const auto& [key, pixel_info] : pixel_map)
         {
-            std::optional<SPoint> point = pixel_buffer.GetCoordinates(key);
+            std::optional<SPointInt> point = pixel_buffer.GetCoordinates(key);
             assert(point.has_value());
             pixel_infos.emplace_back(pixel_info.old_color, pixel_info.new_color, point->x, point->y);
         }
@@ -62,9 +63,30 @@ void CPencilTool::OnRelease()
     last_pixel.reset();
 }
 
-void CPencilTool::PaintPixel(const SPoint& pixel, const SColor& color)
+void CPencilTool::PaintPixel(const SPointInt& center, const SColor& color)
+{
+    const int32_t size = static_cast<int32_t>(tool_settings.brush_size);
+    const int32_t offset = size / 2;
+
+    for (int32_t dy = 0; dy < size; ++dy)
+    {
+        for (int32_t dx = 0; dx < size; ++dx)
+        {
+            uint32_t x = center.x - offset + dx;
+            uint32_t y = center.y - offset + dy;
+            PaintSinglePixel(SPointInt(x, y), color);
+        }
+    }
+}
+
+void CPencilTool::PaintSinglePixel(const SPointInt& pixel, const SColor& color)
 {
     CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
+    if (!pixel_buffer.InBounds(pixel.x, pixel.y))
+    {
+        return;
+    }
+
     const SColor old_color = pixel_buffer.GetPixel(pixel);
     if (old_color == color)
     {

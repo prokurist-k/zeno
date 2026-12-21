@@ -12,6 +12,7 @@ add_executable(zeno_tests
 core/pixelbuffer_tests.cpp
 core/math/color_tests.cpp
 core/math/line_tests.cpp
+core/math/point_tests.cpp
 )
 
 target_link_libraries(zeno_tests PRIVATE core GTest::gtest_main)

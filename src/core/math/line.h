@@ -5,9 +5,9 @@
 #include <vector>
 namespace Raster
 {
-std::vector<SPoint> LineHorizontal(SPoint start, SPoint end);
-std::vector<SPoint> LineVertical(SPoint start, SPoint end);
-std::vector<SPoint> Line(SPoint start, SPoint end);
+std::vector<SPointInt> LineHorizontal(SPointInt start, SPointInt end);
+std::vector<SPointInt> LineVertical(SPointInt start, SPointInt end);
+std::vector<SPointInt> Line(SPointInt start, SPointInt end);
 }
 
 #endif // LINE_H
