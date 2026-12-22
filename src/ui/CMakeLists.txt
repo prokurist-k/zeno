@@ -21,6 +21,8 @@ add_library(ui STATIC
     color_picker/hue_slider.cpp
     color_picker/placeholder_widget.h
     color_picker/placeholder_widget.cpp
+    dialogs/new_file_dialog.h
+    dialogs/new_file_dialog.cpp
     logging/qtsink.h
     logging/qtsink.cpp
     panels/property_panel.cpp

@@ -1,3 +1,4 @@
+#include "dialogs/new_file_dialog.h"
 #include "documents/document.h"
 #include "editor.h"
 #include "logging/log.h"
@@ -19,7 +20,7 @@ bool CEditor::Initialize()
 
     ZENO_LOG(Log, "Initializing editor.")
     registry = std::make_unique<CUICommandRegistry>();
-    registry->RegisterCommand("file.new", "&New", "Create a new file", "Ctrl+N");
+    const CUICommandInfo& new_file_cmd = registry->RegisterCommand("file.new", "&New", "Create a new file", "Ctrl+N");
     registry->RegisterCommand("file.open", "&Open...", "Open an existing file", "Ctrl+O");
     registry->RegisterCommand("file.save", "&Save", "Save the current file", "Ctrl+S");
     const CUICommandInfo& exit_cmd = registry->RegisterCommand("file.exit", "E&xit", "Close the application", "Ctrl+Q");
@@ -76,6 +77,19 @@ bool CEditor::Initialize()
     theme_manager->SetTheme(ETheme::Dark);
 
     main_window = std::make_unique<CMainWindow>(*document);
+
+    command_list->Map(new_file_cmd, [this]
+        {
+            CNewFileDialog dialog(main_window.get());
+            if (dialog.exec() == QDialog::Accepted)
+            {
+                const int width = dialog.GetWidth();
+                const int height = dialog.GetHeight();
+
+                // create document
+            } }, []
+        { return true; });
+
     main_window->show();
 
     ZENO_LOG(Log, "Editor initialized successfully.")
