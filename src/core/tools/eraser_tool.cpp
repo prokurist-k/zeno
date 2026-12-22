@@ -1,0 +1,124 @@
+#include "eraser_tool.h"
+#include "math/line.h"
+
+CEraserTool::CEraserTool(CDocument& doc, const SToolSettings& settings)
+    : document(doc)
+    , tool_settings(settings)
+{
+}
+
+void CEraserTool::OnPress(const std::optional<SPointInt>& pixel)
+{
+    pixel_map.clear();
+
+    last_pixel = pixel;
+    if (pixel.has_value())
+    {
+        PaintPixel(*pixel, tool_settings.eraser_color);
+    }
+}
+
+void CEraserTool::OnMove(const std::optional<SPointInt>& pixel)
+{
+    if (pixel.has_value() && last_pixel.has_value())
+    {
+        std::vector<SPointInt> pixels = Raster::Line(*last_pixel, *pixel);
+        for (const SPointInt& p : pixels)
+        {
+            PaintPixel(p, tool_settings.eraser_color);
+        }
+    }
+    else if (pixel.has_value())
+    {
+        PaintPixel(*pixel, tool_settings.eraser_color);
+    }
+    last_pixel = pixel;
+}
+
+void CEraserTool::OnRelease()
+{
+    if (!pixel_map.empty())
+    {
+        CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
+        std::vector<SPixelInfo> pixel_infos;
+        pixel_infos.reserve(pixel_map.size());
+        for (const auto& [key, pixel_info] : pixel_map)
+        {
+            std::optional<SPointInt> point = pixel_buffer.GetCoordinates(key);
+            assert(point.has_value());
+            pixel_infos.emplace_back(pixel_info.old_color, pixel_info.new_color, point->x, point->y);
+        }
+        document.PushAction(std::make_unique<CStrokeAction>(pixel_buffer, std::move(pixel_infos)));
+    }
+    pixel_map.clear();
+    last_pixel.reset();
+}
+
+void CEraserTool::Cancel()
+{
+    CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
+    const int32_t width = pixel_buffer.GetWidth();
+    for (const auto& [key, pixel_info] : pixel_map)
+    {
+        const uint32_t x = key % width;
+        const uint32_t y = key / width;
+
+        pixel_buffer.SetPixel(SPointInt(x, y), pixel_info.old_color);
+    }
+    pixel_map.clear();
+}
+
+void CEraserTool::PaintPixel(const SPointInt& center, const SColor& color)
+{
+    const int32_t size = static_cast<int32_t>(tool_settings.pencil_size);
+    const int32_t offset = size / 2;
+
+    const double circle_center = (size - 1) * 0.5;
+    const double radius = size * 0.5 - 0.2;
+    const double radius_sq = radius * radius;
+
+    for (int32_t dy = 0; dy < size; ++dy)
+    {
+        for (int32_t dx = 0; dx < size; ++dx)
+        {
+            if (tool_settings.pencile_shape == EPencilShape::circle)
+            {
+                const double dist_x = dx - circle_center;
+                const double dist_y = dy - circle_center;
+                if (dist_x * dist_x + dist_y * dist_y > radius_sq)
+                {
+                    continue;
+                }
+            }
+
+            uint32_t x = center.x - offset + dx;
+            uint32_t y = center.y - offset + dy;
+            PaintSinglePixel(SPointInt(x, y), color);
+        }
+    }
+}
+
+void CEraserTool::PaintSinglePixel(const SPointInt& pixel, const SColor& color)
+{
+    CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
+    if (!pixel_buffer.InBounds(pixel.x, pixel.y))
+    {
+        return;
+    }
+
+    const SColor old_color = pixel_buffer.GetPixel(pixel);
+    if (old_color == color)
+    {
+        return;
+    }
+
+    const uint32_t key = pixel.y * pixel_buffer.GetWidth() + pixel.x;
+
+    const auto [it, inserted] = pixel_map.try_emplace(key, old_color, color);
+    if (!inserted)
+    {
+        it->second.new_color = color;
+    }
+
+    pixel_buffer.SetPixel(pixel.x, pixel.y, color);
+}

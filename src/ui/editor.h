@@ -2,6 +2,7 @@
 #define DASHBOARD_H
 
 #include "../core/documents/document.h"
+#include "../core/tools/eraser_tool.h"
 #include "../core/tools/pencil_tool.h"
 #include "../core/tools/tool.h"
 #include "mainwindow.h"
@@ -29,6 +30,8 @@ public:
     bool Initialize();
     void Shutdown();
 
+    void SetCurrentTool(int tool_id);
+
     CUICommandRegistry& GetUICommandRegistry() const
     {
         assert(registry && "Invalid registry");
@@ -45,11 +48,6 @@ public:
     {
         assert(current_tool && "Invalid command list");
         return *current_tool;
-    }
-
-    void SetCurrentTool(ITool& tool)
-    {
-        current_tool = &tool;
     }
 
     class CLogRelay* GetLogRelay() const
@@ -70,6 +68,7 @@ private:
     std::unique_ptr<CUICommandList> command_list;
     SToolSettings tool_settings;
     std::unique_ptr<CPencilTool> pencil_tool;
+    std::unique_ptr<CEraserTool> eraser_tool;
     std::unique_ptr<CThemeManager> theme_manager;
     std::unique_ptr<CMainWindow> main_window;
 

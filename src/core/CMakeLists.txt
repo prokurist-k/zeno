@@ -20,6 +20,8 @@ add_library(core STATIC
     platform/linux/platform_utils_linux.cpp
     platform/platform_utils.h
     tools/tool.h
+    tools/eraser_tool.h
+    tools/eraser_tool.cpp
     tools/pencil_tool.cpp
     tools/pencil_tool.h
     utils/paths.cpp

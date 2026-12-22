@@ -25,6 +25,8 @@ add_library(ui STATIC
     logging/qtsink.cpp
     panels/property_panel.cpp
     panels/property_panel.h
+    panels/eraser_property_widget.h
+    panels/eraser_property_widget.cpp
     panels/pencil_property_widget.h
     panels/pencil_property_widget.cpp
     panels/tool_panel.cpp

@@ -122,14 +122,20 @@ CMainWindow::CMainWindow(CDocument& doc, QWidget* parent)
     tab_widget->addTab(canvas, "untitled.png");
 
     setCentralWidget(tab_widget);
-    panels.try_emplace("window.toolbar", CreateDockWidget("Tools", new CToolPanel(this), Qt::LeftDockWidgetArea, true));
-    panels.try_emplace("window.properties", CreateDockWidget("Properties", new CPropertyPanel(this), Qt::RightDockWidgetArea, true));
+    auto* tool_panel = new CToolPanel(this);
+    auto* property_panel = new CPropertyPanel(this);
+    panels.try_emplace("window.toolbar", CreateDockWidget("Tools", tool_panel, Qt::LeftDockWidgetArea, true));
+    panels.try_emplace("window.properties", CreateDockWidget("Properties", property_panel, Qt::RightDockWidgetArea, true));
     auto output_log_panel = new COutputLogPanel();
 
     panels.try_emplace("window.console", CreateDockWidget("Output Log", output_log_panel, Qt::BottomDockWidgetArea, true));
 
     connect(CEditor::Get().GetLogRelay(), &CLogRelay::MessageLogged, output_log_panel, [output_log_panel](int level, const QString& text)
         { output_log_panel->AddLogMessage(static_cast<ELogLevel>(level), text.toStdString()); });
+
+    SetTool(property_panel, 0);
+    connect(tool_panel, &CToolPanel::ToolSelected, this, [this, property_panel](int tool_id)
+        { SetTool(property_panel, tool_id); });
 }
 
 CMainWindow::~CMainWindow()
@@ -196,4 +202,10 @@ QDockWidget* CMainWindow::CreateDockWidget(const QString& title, QWidget* conten
 
 void CMainWindow::CreateTabWidget()
 {
+}
+
+void CMainWindow::SetTool(CPropertyPanel* panel, int tool_id)
+{
+    CEditor::Get().SetCurrentTool(tool_id);
+    panel->SwitchPropertyToolPanel(tool_id);
 }

@@ -16,6 +16,7 @@ class QDockWidget;
 class QTabWidget;
 class QAction;
 class CUICommandInfo;
+class CPropertyPanel;
 
 class CMenu : public QMenu
 {
@@ -61,6 +62,8 @@ public:
 private:
     QDockWidget* CreateDockWidget(const QString& title, QWidget* content, Qt::DockWidgetArea area, bool closable);
     void CreateTabWidget();
+
+    void SetTool(CPropertyPanel* panel, int tool_id);
 
 private:
     SMenuBar menu_bar;
