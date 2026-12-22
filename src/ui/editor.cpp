@@ -3,6 +3,7 @@
 #include "logging/log.h"
 #include "logging/qtsink.h"
 #include "theme/theme_manager.h"
+#include "tools/eraser_tool.h"
 #include "tools/pencil_tool.h"
 #include "uicommands.h"
 #include <mainwindow.h>
@@ -69,7 +70,7 @@ bool CEditor::Initialize()
     document = std::make_unique<CDocument>(32, 32);
 
     pencil_tool = std::make_unique<CPencilTool>(*document, tool_settings);
-    SetCurrentTool(*pencil_tool);
+    eraser_tool = std::make_unique<CEraserTool>(*document, tool_settings);
 
     theme_manager = std::make_unique<CThemeManager>();
     theme_manager->SetTheme(ETheme::Dark);
@@ -81,11 +82,25 @@ bool CEditor::Initialize()
     return true;
 }
 
+void CEditor::SetCurrentTool(int tool_id)
+{
+    switch (tool_id)
+    {
+    case 0:
+        current_tool = pencil_tool.get();
+        break;
+    case 1:
+        current_tool = eraser_tool.get();
+        break;
+    }
+}
+
 void CEditor::Shutdown()
 {
     ZENO_LOG(Log, "Shutting down editor.")
     main_window.reset();
     theme_manager.reset();
+    eraser_tool.reset();
     pencil_tool.reset();
     document.reset();
     command_list.reset();

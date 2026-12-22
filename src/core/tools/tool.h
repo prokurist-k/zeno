@@ -15,7 +15,9 @@ enum class EPencilShape
 struct SToolSettings
 {
     SColor stroke_color = SColor::black;
+    SColor eraser_color = SColor::transparent;
     uint32_t pencil_size = 16;
+    uint32_t eraser_size = 16;
     EPencilShape pencile_shape = EPencilShape::square;
 };
 
