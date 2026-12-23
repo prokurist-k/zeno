@@ -52,12 +52,13 @@ class CMainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit CMainWindow(CDocument& doc, QWidget* parent = nullptr);
-    virtual ~CMainWindow();
+    explicit CMainWindow(QWidget* parent = nullptr);
 
     bool IsPanelVisible(const std::string& id) const;
     bool IsPanelChecked(const std::string& id) const;
     void TogglePanel(const std::string& id);
+
+    void AddDocumentTab(CDocument& document);
 
 private:
     QDockWidget* CreateDockWidget(const QString& title, QWidget* content, Qt::DockWidgetArea area, bool closable);
@@ -68,8 +69,6 @@ private:
 private:
     SMenuBar menu_bar;
     QTabWidget* tab_widget;
-
-    CDocument& document;
 
     std::unordered_map<std::string, QDockWidget*> panels;
 };

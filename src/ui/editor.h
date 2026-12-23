@@ -31,6 +31,7 @@ public:
     void Shutdown();
 
     void SetCurrentTool(int tool_id);
+    void CloseDocument(const CDocument& document);
 
     CUICommandRegistry& GetUICommandRegistry() const
     {
@@ -48,6 +49,17 @@ public:
     {
         assert(current_tool && "Invalid command list");
         return *current_tool;
+    }
+
+    CDocument& GetActiveDocument() const
+    {
+        assert(current_tool && "Invalid document");
+        return *active_document;
+    }
+
+    void SetActiveDocument(CDocument* document)
+    {
+        active_document = document;
     }
 
     class CLogRelay* GetLogRelay() const
@@ -72,9 +84,10 @@ private:
     std::unique_ptr<CThemeManager> theme_manager;
     std::unique_ptr<CMainWindow> main_window;
 
-    std::unique_ptr<CDocument> document;
+    std::vector<std::unique_ptr<CDocument>> documents;
 
     ITool* current_tool = nullptr;
+    CDocument* active_document = nullptr;
 
     class CLogRelay* log_relay;
 };

@@ -1,6 +1,6 @@
-#include "../core/pixelbuffer.h"
 #include "../core/tools/tool.h"
 #include "canvaswidget.h"
+#include "documents/document.h"
 #include "editor.h"
 #include "math/color.h"
 #include "math/point.h"
@@ -16,9 +16,9 @@
 #include <qsize.h>
 #include <qwidget.h>
 
-CCanvasWidget::CCanvasWidget(const CPixelBuffer& pixel_buffer, QWidget* parent)
+CCanvasWidget::CCanvasWidget(CDocument& doc, QWidget* parent)
     : QWidget(parent)
-    , buffer(pixel_buffer)
+    , document(doc)
 {
 }
 
@@ -32,7 +32,7 @@ void CCanvasWidget::mouseReleaseEvent(QMouseEvent* event)
     if (is_drawing && event->button() == Qt::LeftButton)
     {
         is_drawing = false;
-        CEditor::Get().GetCurrentTool().OnRelease();
+        CEditor::Get().GetCurrentTool().OnRelease(document);
         update();
     }
     else if (event->button() == Qt::MiddleButton)
@@ -46,7 +46,7 @@ void CCanvasWidget::mousePressEvent(QMouseEvent* event)
     if (!panning && !is_drawing && event->button() == Qt::LeftButton)
     {
         is_drawing = true;
-        CEditor::Get().GetCurrentTool().OnPress(ScreenToPixel(event->pos()));
+        CEditor::Get().GetCurrentTool().OnPress(document, ScreenToPixel(event->pos()));
         update();
     }
     else if (event->button() == Qt::MiddleButton)
@@ -57,7 +57,7 @@ void CCanvasWidget::mousePressEvent(QMouseEvent* event)
     else if (is_drawing && event->button() == Qt::RightButton)
     {
         is_drawing = false;
-        CEditor::Get().GetCurrentTool().Cancel();
+        CEditor::Get().GetCurrentTool().Cancel(document);
         update();
     }
 }
@@ -67,7 +67,7 @@ void CCanvasWidget::mouseMoveEvent(QMouseEvent* event)
     const Qt::MouseButtons buttons = event->buttons();
     if (!panning && is_drawing && buttons & Qt::LeftButton)
     {
-        CEditor::Get().GetCurrentTool().OnMove(ScreenToPixel(event->pos()));
+        CEditor::Get().GetCurrentTool().OnMove(document, ScreenToPixel(event->pos()));
         update();
     }
     if (panning)
@@ -102,6 +102,8 @@ void CCanvasWidget::paintEvent(QPaintEvent* event)
     QPainter painter(this);
 
     painter.fillRect(rect(), QColor("#1E1E1E"));
+
+    const CPixelBuffer& buffer = document.GetPixelBuffer();
 
     const QRect target_rect(GetImageOrigin(), GetTargetSize());
     DrawCheckerboard(painter, target_rect);
@@ -171,6 +173,7 @@ QPointF CCanvasWidget::ScreenToCanvas(QPointF screen_pos) const
 
 QSize CCanvasWidget::GetTargetSize() const
 {
+    const CPixelBuffer& buffer = document.GetPixelBufferConst();
     return QSize(buffer.GetWidth() * zoom, buffer.GetHeight() * zoom);
 }
 
