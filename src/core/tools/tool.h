@@ -1,6 +1,7 @@
 #ifndef TOOL_H
 #define TOOL_H
 
+#include "../documents/document.h"
 #include "../math/color.h"
 #include "../math/point.h"
 #include <cstdint>
@@ -26,10 +27,10 @@ class ITool
 public:
     virtual ~ITool() = default;
 
-    virtual void OnPress(const std::optional<SPointInt>& pixel) = 0;
-    virtual void OnMove(const std::optional<SPointInt>& pixel) = 0;
-    virtual void OnRelease() = 0;
-    virtual void Cancel() = 0;
+    virtual void OnPress(CDocument& document, const std::optional<SPointInt>& pixel) = 0;
+    virtual void OnMove(CDocument& document, const std::optional<SPointInt>& pixel) = 0;
+    virtual void OnRelease(CDocument& document) = 0;
+    virtual void Cancel(CDocument& document) = 0;
 };
 
 #endif // TOOL_H

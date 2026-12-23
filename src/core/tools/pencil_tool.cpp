@@ -11,41 +11,40 @@
 #include <optional>
 #include <vector>
 
-CPencilTool::CPencilTool(CDocument& doc, const SToolSettings& settings)
-    : document(doc)
-    , tool_settings(settings)
+CPencilTool::CPencilTool(const SToolSettings& settings)
+    : tool_settings(settings)
 {
 }
 
-void CPencilTool::OnPress(const std::optional<SPointInt>& pixel)
+void CPencilTool::OnPress(CDocument& document, const std::optional<SPointInt>& pixel)
 {
     pixel_map.clear();
 
     last_pixel = pixel;
     if (pixel.has_value())
     {
-        PaintPixel(*pixel, tool_settings.stroke_color);
+        PaintPixel(document, *pixel, tool_settings.stroke_color);
     }
 }
 
-void CPencilTool::OnMove(const std::optional<SPointInt>& pixel)
+void CPencilTool::OnMove(CDocument& document, const std::optional<SPointInt>& pixel)
 {
     if (pixel.has_value() && last_pixel.has_value())
     {
         std::vector<SPointInt> pixels = Raster::Line(*last_pixel, *pixel);
         for (const SPointInt& p : pixels)
         {
-            PaintPixel(p, tool_settings.stroke_color);
+            PaintPixel(document, p, tool_settings.stroke_color);
         }
     }
     else if (pixel.has_value())
     {
-        PaintPixel(*pixel, tool_settings.stroke_color);
+        PaintPixel(document, *pixel, tool_settings.stroke_color);
     }
     last_pixel = pixel;
 }
 
-void CPencilTool::OnRelease()
+void CPencilTool::OnRelease(CDocument& document)
 {
     if (!pixel_map.empty())
     {
@@ -64,7 +63,7 @@ void CPencilTool::OnRelease()
     last_pixel.reset();
 }
 
-void CPencilTool::Cancel()
+void CPencilTool::Cancel(CDocument& document)
 {
     CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
     const int32_t width = pixel_buffer.GetWidth();
@@ -78,7 +77,7 @@ void CPencilTool::Cancel()
     pixel_map.clear();
 }
 
-void CPencilTool::PaintPixel(const SPointInt& center, const SColor& color)
+void CPencilTool::PaintPixel(CDocument& document, const SPointInt& center, const SColor& color)
 {
     const int32_t size = static_cast<int32_t>(tool_settings.pencil_size);
     const int32_t offset = size / 2;
@@ -103,12 +102,12 @@ void CPencilTool::PaintPixel(const SPointInt& center, const SColor& color)
 
             uint32_t x = center.x - offset + dx;
             uint32_t y = center.y - offset + dy;
-            PaintSinglePixel(SPointInt(x, y), color);
+            PaintSinglePixel(document, SPointInt(x, y), color);
         }
     }
 }
 
-void CPencilTool::PaintSinglePixel(const SPointInt& pixel, const SColor& color)
+void CPencilTool::PaintSinglePixel(CDocument& document, const SPointInt& pixel, const SColor& color)
 {
     CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
     if (!pixel_buffer.InBounds(pixel.x, pixel.y))

@@ -103,23 +103,28 @@ void SMenuBar::Initialize(QMainWindow* main_window)
     menu_bar->addMenu(menu_bar_help);
 }
 
-CMainWindow::CMainWindow(CDocument& doc, QWidget* parent)
+CMainWindow::CMainWindow(QWidget* parent)
     : QMainWindow(parent)
-    , document(doc)
 {
     setWindowTitle("zeno pixel editor");
     resize(1280, 720);
     menu_bar.Initialize(this);
 
-    auto tab_widget = new QTabWidget(this);
+    tab_widget = new QTabWidget(this);
     tab_widget->setDocumentMode(true);
     tab_widget->setTabsClosable(true);
     tab_widget->setMovable(true);
     tab_widget->setElideMode(Qt::ElideRight);
-    CCanvasWidget* canvas = new CCanvasWidget(document.GetPixelBuffer());
-    document.SetOnChanged([canvas]
-        { canvas->update(); });
-    tab_widget->addTab(canvas, "untitled.png");
+    QObject::connect(tab_widget, &QTabWidget::currentChanged, this, [this](int index)
+        {
+        if (auto* canvas = qobject_cast<CCanvasWidget*>(tab_widget->widget(index)))
+        {
+            CEditor::Get().SetActiveDocument(&canvas->GetDocument());
+        }
+        else
+        {
+            CEditor::Get().SetActiveDocument(nullptr); // falls kein Tab mehr offen ist
+        } });
 
     setCentralWidget(tab_widget);
     auto* tool_panel = new CToolPanel(this);
@@ -136,11 +141,6 @@ CMainWindow::CMainWindow(CDocument& doc, QWidget* parent)
     SetTool(property_panel, 0);
     connect(tool_panel, &CToolPanel::ToolSelected, this, [this, property_panel](int tool_id)
         { SetTool(property_panel, tool_id); });
-}
-
-CMainWindow::~CMainWindow()
-{
-    document.SetOnChanged({});
 }
 
 bool CMainWindow::IsPanelVisible(const std::string& id) const
@@ -169,6 +169,15 @@ void CMainWindow::TogglePanel(const std::string& id)
     }
     const bool is_hidden = panel->second->isHidden();
     panel->second->setHidden(!is_hidden);
+}
+
+void CMainWindow::AddDocumentTab(CDocument& document)
+{
+    CCanvasWidget* canvas = new CCanvasWidget(document);
+    document.SetOnChanged([canvas]
+        { canvas->update(); });
+    tab_widget->addTab(canvas, "untitled.png");
+    CEditor::Get().SetActiveDocument(&document);
 }
 
 QDockWidget* CMainWindow::CreateDockWidget(const QString& title, QWidget* content, Qt::DockWidgetArea area, bool closable)

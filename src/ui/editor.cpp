@@ -46,12 +46,12 @@ bool CEditor::Initialize()
         { return true; });
 
     command_list->Map(undo_cmd, [this]
-        { document->Undo(); }, [this]
-        { return document && document->CanUndo(); });
+        { GetActiveDocument().Undo(); }, [this]
+        { return GetActiveDocument().CanUndo(); });
 
     command_list->Map(redo_cmd, [this]
-        { document->Redo(); }, [this]
-        { return document && document->CanRedo(); });
+        { GetActiveDocument().Redo(); }, [this]
+        { return GetActiveDocument().CanRedo(); });
 
     command_list->Map(toolbar_cmd, [this]
         { main_window->TogglePanel("window.toolbar"); }, []
@@ -68,15 +68,13 @@ bool CEditor::Initialize()
         { return true; }, [this]
         { return main_window->IsPanelVisible("window.console"); });
 
-    document = std::make_unique<CDocument>(32, 32);
-
-    pencil_tool = std::make_unique<CPencilTool>(*document, tool_settings);
-    eraser_tool = std::make_unique<CEraserTool>(*document, tool_settings);
+    pencil_tool = std::make_unique<CPencilTool>(tool_settings);
+    eraser_tool = std::make_unique<CEraserTool>(tool_settings);
 
     theme_manager = std::make_unique<CThemeManager>();
     theme_manager->SetTheme(ETheme::Dark);
 
-    main_window = std::make_unique<CMainWindow>(*document);
+    main_window = std::make_unique<CMainWindow>();
 
     command_list->Map(new_file_cmd, [this]
         {
@@ -86,7 +84,8 @@ bool CEditor::Initialize()
                 const int width = dialog.GetWidth();
                 const int height = dialog.GetHeight();
 
-                // create document
+                documents.push_back(std::make_unique<CDocument>(width, height));
+                main_window->AddDocumentTab(*documents.back());
             } }, []
         { return true; });
 
@@ -116,7 +115,6 @@ void CEditor::Shutdown()
     theme_manager.reset();
     eraser_tool.reset();
     pencil_tool.reset();
-    document.reset();
     command_list.reset();
     registry.reset();
 }

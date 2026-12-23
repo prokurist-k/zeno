@@ -1,41 +1,40 @@
 #include "eraser_tool.h"
 #include "math/line.h"
 
-CEraserTool::CEraserTool(CDocument& doc, const SToolSettings& settings)
-    : document(doc)
-    , tool_settings(settings)
+CEraserTool::CEraserTool(const SToolSettings& settings)
+    : tool_settings(settings)
 {
 }
 
-void CEraserTool::OnPress(const std::optional<SPointInt>& pixel)
+void CEraserTool::OnPress(CDocument& document, const std::optional<SPointInt>& pixel)
 {
     pixel_map.clear();
 
     last_pixel = pixel;
     if (pixel.has_value())
     {
-        PaintPixel(*pixel, tool_settings.eraser_color);
+        PaintPixel(document, *pixel, tool_settings.eraser_color);
     }
 }
 
-void CEraserTool::OnMove(const std::optional<SPointInt>& pixel)
+void CEraserTool::OnMove(CDocument& document, const std::optional<SPointInt>& pixel)
 {
     if (pixel.has_value() && last_pixel.has_value())
     {
         std::vector<SPointInt> pixels = Raster::Line(*last_pixel, *pixel);
         for (const SPointInt& p : pixels)
         {
-            PaintPixel(p, tool_settings.eraser_color);
+            PaintPixel(document, p, tool_settings.eraser_color);
         }
     }
     else if (pixel.has_value())
     {
-        PaintPixel(*pixel, tool_settings.eraser_color);
+        PaintPixel(document, *pixel, tool_settings.eraser_color);
     }
     last_pixel = pixel;
 }
 
-void CEraserTool::OnRelease()
+void CEraserTool::OnRelease(CDocument& document)
 {
     if (!pixel_map.empty())
     {
@@ -54,7 +53,7 @@ void CEraserTool::OnRelease()
     last_pixel.reset();
 }
 
-void CEraserTool::Cancel()
+void CEraserTool::Cancel(CDocument& document)
 {
     CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
     const int32_t width = pixel_buffer.GetWidth();
@@ -68,7 +67,7 @@ void CEraserTool::Cancel()
     pixel_map.clear();
 }
 
-void CEraserTool::PaintPixel(const SPointInt& center, const SColor& color)
+void CEraserTool::PaintPixel(CDocument& document, const SPointInt& center, const SColor& color)
 {
     const int32_t size = static_cast<int32_t>(tool_settings.pencil_size);
     const int32_t offset = size / 2;
@@ -93,12 +92,12 @@ void CEraserTool::PaintPixel(const SPointInt& center, const SColor& color)
 
             uint32_t x = center.x - offset + dx;
             uint32_t y = center.y - offset + dy;
-            PaintSinglePixel(SPointInt(x, y), color);
+            PaintSinglePixel(document, SPointInt(x, y), color);
         }
     }
 }
 
-void CEraserTool::PaintSinglePixel(const SPointInt& pixel, const SColor& color)
+void CEraserTool::PaintSinglePixel(CDocument& document, const SPointInt& pixel, const SColor& color)
 {
     CPixelBuffer& pixel_buffer = document.GetPixelBuffer();
     if (!pixel_buffer.InBounds(pixel.x, pixel.y))

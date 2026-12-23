@@ -1,22 +1,25 @@
 #ifndef CANVASWIDGET_H
 #define CANVASWIDGET_H
 
+#include "documents/document.h"
 #include "math/point.h"
-#include "pixelbuffer.h"
+#include <QPoint>
+#include <QSize>
+#include <QWidget>
 #include <optional>
-#include <qpoint.h>
-#include <qsize.h>
-#include <qwidget.h>
-#include <qwindowdefs.h>
-
-class CPixelBuffer;
 
 class CCanvasWidget : public QWidget
 {
+    Q_OBJECT
 public:
-    CCanvasWidget(const CPixelBuffer& pixel_buffer, QWidget* parent = nullptr);
+    CCanvasWidget(CDocument& doc, QWidget* parent = nullptr);
 
     virtual QSize sizeHint() const override;
+
+    CDocument& GetDocument() const
+    {
+        return document;
+    }
 
 protected:
     virtual void mouseReleaseEvent(QMouseEvent* event) override;
@@ -24,7 +27,6 @@ protected:
     virtual void mouseMoveEvent(QMouseEvent* event) override;
     virtual void wheelEvent(QWheelEvent* event) override;
     virtual void paintEvent(QPaintEvent* event) override;
-    const CPixelBuffer& buffer;
     double zoom = 16.0;
 
 private:
@@ -38,6 +40,8 @@ private:
     bool panning = false;
     QPoint last_mouse_position;
     QPoint pan_offset;
+
+    CDocument& document;
 };
 
 #endif // CANVASWIDGET_H
