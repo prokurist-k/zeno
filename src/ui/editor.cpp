@@ -108,6 +108,17 @@ void CEditor::SetCurrentTool(int tool_id)
     }
 }
 
+void CEditor::CloseDocument(const CDocument& document)
+{
+    if (active_document == &document)
+    {
+        active_document = nullptr;
+    }
+
+    std::erase_if(documents, [&document](const auto& doc_ptr)
+        { return doc_ptr.get() == &document; });
+}
+
 void CEditor::Shutdown()
 {
     ZENO_LOG(Log, "Shutting down editor.")

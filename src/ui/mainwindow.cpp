@@ -123,7 +123,16 @@ CMainWindow::CMainWindow(QWidget* parent)
         }
         else
         {
-            CEditor::Get().SetActiveDocument(nullptr); // falls kein Tab mehr offen ist
+            CEditor::Get().SetActiveDocument(nullptr);
+        } });
+
+    QObject::connect(tab_widget, &QTabWidget::tabCloseRequested, this, [this](int index)
+        { if(auto* canvas = qobject_cast<CCanvasWidget*>(tab_widget->widget(index)))
+        {
+            const CDocument& document = canvas->GetDocument();
+            tab_widget->removeTab(index);
+            delete canvas;
+            CEditor::Get().CloseDocument(document);
         } });
 
     setCentralWidget(tab_widget);

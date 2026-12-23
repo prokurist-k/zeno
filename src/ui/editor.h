@@ -31,6 +31,7 @@ public:
     void Shutdown();
 
     void SetCurrentTool(int tool_id);
+    void CloseDocument(const CDocument& document);
 
     CUICommandRegistry& GetUICommandRegistry() const
     {
