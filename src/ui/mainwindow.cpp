@@ -18,6 +18,7 @@
 #include <qglobal.h>
 #include <qkeysequence.h>
 #include <qmainwindow.h>
+#include <qmessagebox.h>
 #include <qnamespace.h>
 #include <qtabwidget.h>
 #include <qwidget.h>
@@ -130,6 +131,30 @@ CMainWindow::CMainWindow(QWidget* parent)
         { if(auto* canvas = qobject_cast<CCanvasWidget*>(tab_widget->widget(index)))
         {
             const CDocument& document = canvas->GetDocument();
+            if(document.IsDirty())
+            {
+                int result = QMessageBox::warning(this, tr("zeno"),
+                                               tr("The document has been modified.\n"
+                                                  "Do you want to save your changes?"),
+                                               QMessageBox::Save | QMessageBox::Discard
+                                               | QMessageBox::Cancel,
+                                               QMessageBox::Save);
+                switch (result)
+                {
+                    case QMessageBox::Save:
+                        ZENO_LOG(Log, "Save document %s", document.GetName().c_str())
+                        return; // ToDo: actual save the document
+                    case QMessageBox::Discard:
+                        ZENO_LOG(Log, "Discard save for document %s", document.GetName().c_str())
+                        break;
+                    case QMessageBox::Cancel:
+                        ZENO_LOG(Log, "Cancel save for document %s", document.GetName().c_str())
+                        return;
+                    default:
+                        return; // Should never be reached
+                }
+            }
+
             tab_widget->removeTab(index);
             delete canvas;
             CEditor::Get().CloseDocument(document);
@@ -183,9 +208,27 @@ void CMainWindow::TogglePanel(const std::string& id)
 void CMainWindow::AddDocumentTab(CDocument& document)
 {
     CCanvasWidget* canvas = new CCanvasWidget(document);
-    document.SetOnChanged([canvas]
-        { canvas->update(); });
-    tab_widget->addTab(canvas, "untitled.png");
+    document.SetOnChanged([this, canvas]
+        {
+            canvas->update();
+
+            const int index = tab_widget->indexOf(canvas);
+            if (index == -1)
+            {
+                ZENO_LOG(Warning, "Widget cannot be found.")
+                return;
+            }
+
+            CDocument& document = canvas->GetDocument();
+            QString title = QString::fromStdString(document.GetName());
+            if (document.IsDirty())
+            {
+                title.append("*");
+            }
+            tab_widget->setTabText(index, title); });
+
+    tab_widget->addTab(canvas, QString::fromStdString(document.GetName()));
+    tab_widget->setCurrentWidget(canvas);
     CEditor::Get().SetActiveDocument(&document);
 }
 

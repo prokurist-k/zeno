@@ -37,12 +37,19 @@ public:
     void Undo();
     void Redo();
 
+    bool IsDirty() const;
+    void MarkClean();
+
+    const std::string& GetName() const;
+    void SetName(const std::string& new_name);
+
 private:
     std::unique_ptr<CPixelBuffer> pixel_buffer;
 
     CUndoStack undo_stack;
 
     std::function<void()> on_changed;
+    std::string name;
 };
 
 #endif // DOCUMENT_H
