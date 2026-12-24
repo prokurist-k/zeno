@@ -47,11 +47,11 @@ bool CEditor::Initialize()
 
     command_list->Map(undo_cmd, [this]
         { GetActiveDocument().Undo(); }, [this]
-        { return GetActiveDocument().CanUndo(); });
+        { return active_document != nullptr && GetActiveDocument().CanUndo(); });
 
     command_list->Map(redo_cmd, [this]
         { GetActiveDocument().Redo(); }, [this]
-        { return GetActiveDocument().CanRedo(); });
+        { return active_document != nullptr && GetActiveDocument().CanRedo(); });
 
     command_list->Map(toolbar_cmd, [this]
         { main_window->TogglePanel("window.toolbar"); }, []
