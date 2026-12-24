@@ -3,6 +3,7 @@
 #include <memory>
 
 CDocument::CDocument(uint32_t w, uint32_t h)
+    : name("untitled.png")
 {
     pixel_buffer = std::make_unique<CPixelBuffer>(w, h);
 }
@@ -28,6 +29,7 @@ void CDocument::NotifyChanged()
 void CDocument::PushAction(std::unique_ptr<IEditAction> action)
 {
     undo_stack.Push(std::move(action));
+    NotifyChanged();
 }
 
 bool CDocument::CanUndo() const
@@ -50,4 +52,25 @@ void CDocument::Redo()
 {
     undo_stack.Redo();
     NotifyChanged();
+}
+
+bool CDocument::IsDirty() const
+{
+    return !undo_stack.IsClean();
+}
+
+void CDocument::MarkClean()
+{
+    undo_stack.MarkClean();
+    NotifyChanged();
+}
+
+const std::string& CDocument::GetName() const
+{
+    return name;
+}
+
+void CDocument::SetName(const std::string& new_name)
+{
+    name = new_name;
 }

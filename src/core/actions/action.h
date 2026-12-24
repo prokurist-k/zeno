@@ -2,6 +2,7 @@
 #define COMMAND_H
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 class IEditAction
@@ -22,9 +23,13 @@ public:
     void Undo();
     void Redo();
 
+    void MarkClean();
+    bool IsClean() const;
+
 private:
     std::vector<std::unique_ptr<IEditAction>> actions;
     size_t position = 0;
+    std::optional<size_t> saved_index = 0;
 };
 
 #endif // COMMAND_H
