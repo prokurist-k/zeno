@@ -10,6 +10,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(zeno_tests
 core/pixelbuffer_tests.cpp
+core/actions/undo_stack_tests.cpp
 core/math/color_tests.cpp
 core/math/line_tests.cpp
 core/math/point_tests.cpp
