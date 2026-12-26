@@ -38,7 +38,7 @@ TEST_F(PixelBufferTest, ConstructorInitializesPixels)
 
     for (const SColor& color : buffer.GetData())
     {
-        EXPECT_EQ(color, SColor::white);
+        EXPECT_EQ(color, SColor::transparent);
     }
 }
 
@@ -81,7 +81,7 @@ TEST_F(PixelBufferTest, SetPixelChangesOnlyTargetPixel)
             }
             else
             {
-                EXPECT_EQ(buffer.GetData()[i], SColor::white);
+                EXPECT_EQ(buffer.GetData()[i], SColor::transparent);
             }
         }
     }
@@ -98,7 +98,7 @@ TEST_F(PixelBufferTest, SetPixelNotInBounds)
 
         for (size_t i = 0; i < default_pixel_count; ++i)
         {
-            EXPECT_EQ(buffer.GetData()[i], SColor::white);
+            EXPECT_EQ(buffer.GetData()[i], SColor::transparent);
         }
     }
 }
