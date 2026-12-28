@@ -75,6 +75,7 @@ void CPencilTool::Cancel(CDocument& document)
         pixel_buffer.SetPixel(SPointInt(x, y), pixel_info.old_color);
     }
     pixel_map.clear();
+    last_pixel.reset();
 }
 
 void CPencilTool::PaintPixel(CDocument& document, const SPointInt& center, const SColor& color)
