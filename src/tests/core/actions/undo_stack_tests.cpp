@@ -3,6 +3,8 @@
 #include <gtest/gtest.h>
 #include <memory>
 
+namespace
+{
 class DummyAction : public IEditAction
 {
 public:
@@ -22,6 +24,7 @@ public:
 
     int32_t& index;
 };
+}
 
 class UndoStackTest : public testing::Test
 {
