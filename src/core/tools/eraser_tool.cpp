@@ -69,7 +69,7 @@ void CEraserTool::Cancel(CDocument& document)
 
 void CEraserTool::PaintPixel(CDocument& document, const SPointInt& center, const SColor& color)
 {
-    const int32_t size = static_cast<int32_t>(tool_settings.pencil_size);
+    const int32_t size = static_cast<int32_t>(tool_settings.eraser_size);
     const int32_t offset = size / 2;
 
     const double circle_center = (size - 1) * 0.5;
