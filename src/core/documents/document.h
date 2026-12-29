@@ -11,6 +11,7 @@
 class CDocument
 {
 public:
+    explicit CDocument(std::unique_ptr<CPixelBuffer> buffer);
     CDocument(uint32_t w, uint32_t h);
     ~CDocument();
 

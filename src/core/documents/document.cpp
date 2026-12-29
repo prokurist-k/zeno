@@ -2,10 +2,16 @@
 #include "pixelbuffer.h"
 #include <memory>
 
-CDocument::CDocument(uint32_t w, uint32_t h)
-    : name("untitled.png")
+CDocument::CDocument(std::unique_ptr<CPixelBuffer> buffer)
+    : pixel_buffer(std::move(buffer))
+    , name("untitled.png")
 {
-    pixel_buffer = std::make_unique<CPixelBuffer>(w, h);
+    assert(pixel_buffer != nullptr);
+}
+
+CDocument::CDocument(uint32_t w, uint32_t h)
+    : CDocument(std::make_unique<CPixelBuffer>(w, h))
+{
 }
 
 CDocument::~CDocument()
