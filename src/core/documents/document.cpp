@@ -50,12 +50,22 @@ bool CDocument::CanRedo() const
 
 void CDocument::Undo()
 {
+    if (!CanUndo())
+    {
+        return;
+    }
+
     undo_stack.Undo();
     NotifyChanged();
 }
 
 void CDocument::Redo()
 {
+    if (!CanRedo())
+    {
+        return;
+    }
+
     undo_stack.Redo();
     NotifyChanged();
 }

@@ -29,7 +29,7 @@ CLogger& CLogger::Get()
 
 void CLogger::RegisterSink(std::unique_ptr<ILogSink> new_sink)
 {
-    if (new_sink->IsValid())
+    if (new_sink && new_sink->IsValid())
     {
         sinks.emplace_back(std::move(new_sink));
     }
