@@ -2,7 +2,6 @@
 #include "io/image_io.h"
 #include "logging/log.h"
 #include "pixelbuffer.h"
-#include <algorithm>
 #include <memory>
 
 CDocument::CDocument(std::unique_ptr<CPixelBuffer> buffer)
@@ -106,7 +105,7 @@ bool CDocument::Save(const std::filesystem::path& path)
     name = path.filename().string();
 
     MarkClean();
-    ZENO_LOG(Log, "Saved document '%s to path '%s'", GetName().c_str(), path.string().c_str())
+    ZENO_LOG(Log, "Saved document '%s' to path '%s'", GetName().c_str(), path.string().c_str())
     return true;
 }
 
@@ -120,7 +119,7 @@ bool CDocument::Save(const std::filesystem::path& path)
 
     auto document = std::make_unique<CDocument>(std::move(buffer));
     document->SetFilePath(path);
-    document->SetName(path.string());
+    document->SetName(path.filename().string());
 
     return document;
 }
