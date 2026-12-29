@@ -7,6 +7,8 @@ add_library(core STATIC
     actions/stroke_action.cpp
     documents/document.h
     documents/document.cpp
+    io/image_io.h
+    io/image_io.cpp
     logging/log.cpp
     logging/log.h
     logging/sink.cpp
@@ -30,4 +32,8 @@ add_library(core STATIC
 
 target_include_directories(core
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+target_include_directories(core SYSTEM PRIVATE
+    ${CMAKE_SOURCE_DIR}/third_party/stb
 )

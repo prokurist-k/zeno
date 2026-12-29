@@ -130,7 +130,7 @@ CMainWindow::CMainWindow(QWidget* parent)
     QObject::connect(tab_widget, &QTabWidget::tabCloseRequested, this, [this](int index)
         { if(auto* canvas = qobject_cast<CCanvasWidget*>(tab_widget->widget(index)))
         {
-            const CDocument& document = canvas->GetDocument();
+            CDocument& document = canvas->GetDocument();
             if(document.IsDirty())
             {
                 int result = QMessageBox::warning(this, tr("zeno"),
@@ -143,7 +143,10 @@ CMainWindow::CMainWindow(QWidget* parent)
                 {
                     case QMessageBox::Save:
                         ZENO_LOG(Log, "Save document %s", document.GetName().c_str())
-                        return; // ToDo: actual save the document
+                        if (!CEditor::Get().SaveDocument(document))
+                        {
+                            return;
+                        }
                     case QMessageBox::Discard:
                         ZENO_LOG(Log, "Discard save for document %s", document.GetName().c_str())
                         break;

@@ -1,11 +1,19 @@
 #include "document.h"
+#include "io/image_io.h"
+#include "logging/log.h"
 #include "pixelbuffer.h"
 #include <memory>
 
-CDocument::CDocument(uint32_t w, uint32_t h)
-    : name("untitled.png")
+CDocument::CDocument(std::unique_ptr<CPixelBuffer> buffer)
+    : pixel_buffer(std::move(buffer))
+    , name("untitled.png")
 {
-    pixel_buffer = std::make_unique<CPixelBuffer>(w, h);
+    assert(pixel_buffer != nullptr);
+}
+
+CDocument::CDocument(uint32_t w, uint32_t h)
+    : CDocument(std::make_unique<CPixelBuffer>(w, h))
+{
 }
 
 CDocument::~CDocument()
@@ -83,4 +91,35 @@ const std::string& CDocument::GetName() const
 void CDocument::SetName(const std::string& new_name)
 {
     name = new_name;
+}
+
+bool CDocument::Save(const std::filesystem::path& path)
+{
+    if (!ImageIO::SavePng(path, *pixel_buffer))
+    {
+        ZENO_LOG(Error, "Failed to save document '%s to path '%s'", GetName().c_str(), path.string().c_str());
+        return false;
+    }
+
+    file_path = path;
+    name = path.filename().string();
+
+    MarkClean();
+    ZENO_LOG(Log, "Saved document '%s' to path '%s'", GetName().c_str(), path.string().c_str())
+    return true;
+}
+
+/*static*/ std::unique_ptr<CDocument> CDocument::LoadFromFile(const std::filesystem::path& path)
+{
+    std::unique_ptr<CPixelBuffer> buffer = ImageIO::LoadImage(path);
+    if (buffer == nullptr)
+    {
+        return nullptr;
+    }
+
+    auto document = std::make_unique<CDocument>(std::move(buffer));
+    document->SetFilePath(path);
+    document->SetName(path.filename().string());
+
+    return document;
 }
