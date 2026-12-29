@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <mainwindow.h>
 #include <memory>
+#include <qfiledialog.h>
 #include <qmessagebox.h>
 #include <qt6/QtWidgets/qapplication.h>
 
@@ -44,6 +45,10 @@ bool CEditor::Initialize()
     registry->RegisterCommand("help.about", "About", "", "");
 
     command_list = std::make_unique<CUICommandList>();
+
+    command_list->Map(open_cmd, [this]
+        { Open(); }, []
+        { return true; });
 
     command_list->Map(save_cmd, [this]
         { SaveDocument(*active_document); }, [this]
@@ -163,6 +168,27 @@ bool CEditor::SaveDocumentAs(CDocument& document)
         file_path.replace_extension(".png");
     }
     return document.Save(file_path);
+}
+
+bool CEditor::Open()
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+    QString selected_path = QFileDialog::getOpenFileName(main_window.get(), "Open Image", dir, "Image Files (*.png)");
+    if (selected_path.isEmpty())
+    {
+        return false;
+    }
+    std::filesystem::path file_path(selected_path.toStdString());
+    std::unique_ptr<CDocument> document = CDocument::LoadFromFile(file_path);
+    if (document == nullptr)
+    {
+        QMessageBox::critical(main_window.get(), "Error", "Failed to open image.");
+        return false;
+    }
+
+    documents.push_back(std::move(document));
+    main_window->AddDocumentTab(*documents.back());
+    return true;
 }
 
 void CEditor::Shutdown()

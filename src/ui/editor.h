@@ -36,6 +36,8 @@ public:
     bool SaveDocument(CDocument& document);
     bool SaveDocumentAs(CDocument& document);
 
+    bool Open();
+
     CUICommandRegistry& GetUICommandRegistry() const
     {
         assert(registry && "Invalid registry");
