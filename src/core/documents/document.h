@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <optional>
 
 class CDocument
 {
@@ -49,6 +50,12 @@ public:
     {
         return file_path.has_value();
     }
+
+    const std::optional<std::filesystem::path>& GetFilePath() const
+    {
+        return file_path;
+    }
+
     void SetFilePath(const std::filesystem::path& path)
     {
         file_path = path;

@@ -33,6 +33,9 @@ public:
     void SetCurrentTool(int tool_id);
     void CloseDocument(const CDocument& document);
 
+    bool SaveDocument(CDocument& document);
+    bool SaveDocumentAs(CDocument& document);
+
     CUICommandRegistry& GetUICommandRegistry() const
     {
         assert(registry && "Invalid registry");

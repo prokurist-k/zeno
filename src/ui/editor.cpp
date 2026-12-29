@@ -7,6 +7,9 @@
 #include "tools/eraser_tool.h"
 #include "tools/pencil_tool.h"
 #include "uicommands.h"
+#include <QFileDialog>
+#include <QStandardPaths>
+#include <filesystem>
 #include <mainwindow.h>
 #include <memory>
 #include <qmessagebox.h>
@@ -21,8 +24,9 @@ bool CEditor::Initialize()
     ZENO_LOG(Log, "Initializing editor.")
     registry = std::make_unique<CUICommandRegistry>();
     const CUICommandInfo& new_file_cmd = registry->RegisterCommand("file.new", "&New", "Create a new file", "Ctrl+N");
-    registry->RegisterCommand("file.open", "&Open...", "Open an existing file", "Ctrl+O");
-    registry->RegisterCommand("file.save", "&Save", "Save the current file", "Ctrl+S");
+    const CUICommandInfo& open_cmd = registry->RegisterCommand("file.open", "&Open...", "Open an existing file", "Ctrl+O");
+    const CUICommandInfo& save_cmd = registry->RegisterCommand("file.save", "&Save", "Save the current file", "Ctrl+S");
+    const CUICommandInfo& saveas_cmd = registry->RegisterCommand("file.saveas", "&SaveAs", "Save the current file", "Ctrl+Shift+S");
     const CUICommandInfo& exit_cmd = registry->RegisterCommand("file.exit", "E&xit", "Close the application", "Ctrl+Q");
 
     const CUICommandInfo& undo_cmd = registry->RegisterCommand("edit.undo", "&Undo", "", "Ctrl+Z");
@@ -40,6 +44,14 @@ bool CEditor::Initialize()
     registry->RegisterCommand("help.about", "About", "", "");
 
     command_list = std::make_unique<CUICommandList>();
+
+    command_list->Map(save_cmd, [this]
+        { SaveDocument(*active_document); }, [this]
+        { return active_document != nullptr; });
+
+    command_list->Map(saveas_cmd, [this]
+        { SaveDocumentAs(*active_document); }, [this]
+        { return active_document != nullptr; });
 
     command_list->Map(exit_cmd, []
         { QApplication::quit(); }, []
@@ -117,6 +129,40 @@ void CEditor::CloseDocument(const CDocument& document)
 
     std::erase_if(documents, [&document](const auto& doc_ptr)
         { return doc_ptr.get() == &document; });
+}
+
+bool CEditor::SaveDocument(CDocument& document)
+{
+    if (document.HasFilePath())
+    {
+        return document.Save(*document.GetFilePath());
+    }
+    return SaveDocumentAs(document);
+}
+
+bool CEditor::SaveDocumentAs(CDocument& document)
+{
+    QString dir = "";
+    if (document.HasFilePath())
+    {
+        dir = QString::fromStdString(document.GetFilePath()->string());
+    }
+    else
+    {
+        dir = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+    }
+    QString selected_path = QFileDialog::getSaveFileName(main_window.get(), "Save File", dir, "Images (*.png)");
+    if (selected_path.isEmpty())
+    {
+        return false;
+    }
+
+    std::filesystem::path file_path(selected_path.toStdString());
+    if (!file_path.has_extension())
+    {
+        file_path.replace_extension(".png");
+    }
+    return document.Save(file_path);
 }
 
 void CEditor::Shutdown()
