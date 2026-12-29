@@ -5,6 +5,7 @@
 #include "../pixelbuffer.h"
 #include <cassert>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <memory>
 
@@ -44,6 +45,18 @@ public:
     const std::string& GetName() const;
     void SetName(const std::string& new_name);
 
+    bool HasFilePath() const
+    {
+        return file_path.has_value();
+    }
+    void SetFilePath(const std::filesystem::path& path)
+    {
+        file_path = path;
+    }
+
+    bool Save(const std::filesystem::path& path);
+    static std::unique_ptr<CDocument> LoadFromFile(const std::filesystem::path& path);
+
 private:
     std::unique_ptr<CPixelBuffer> pixel_buffer;
 
@@ -51,6 +64,8 @@ private:
 
     std::function<void()> on_changed;
     std::string name;
+
+    std::optional<std::filesystem::path> file_path;
 };
 
 #endif // DOCUMENT_H
