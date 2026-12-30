@@ -101,7 +101,7 @@ void CCanvasWidget::paintEvent(QPaintEvent* event)
 
     QPainter painter(this);
 
-    painter.fillRect(rect(), QColor("#1E1E1E"));
+    painter.fillRect(rect(), QColor("#1B1B1F"));
 
     const CPixelBuffer& buffer = document.GetPixelBuffer();
 

@@ -33,10 +33,10 @@ CToolPanel::CToolPanel(QWidget* parent)
 
     AddTool("Pencil", ":/toolbar/pencil.svg", "", 0);
     AddTool("Eraser", ":/toolbar/eraser.svg", "", 1);
-    AddTool("Fill", ":/toolbar/eraser.svg", "", 2);
-    AddTool("Eyedropper", ":/toolbar/eraser.svg", "", 3);
-    AddTool("Selection", ":/toolbar/eraser.svg", "", 4);
-    AddTool("Move", ":/toolbar/eraser.svg", "", 5);
+    AddTool("Fill", ":/toolbar/paintbucket.svg", "", 2);
+    AddTool("Eyedropper", ":/toolbar/pipette.svg", "", 3);
+    AddTool("Selection", ":/toolbar/selection.svg", "", 4);
+    AddTool("Move", ":/toolbar/move.svg", "", 5);
 
     main_layout->addStretch();
 

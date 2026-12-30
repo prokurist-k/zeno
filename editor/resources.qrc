@@ -1,7 +1,12 @@
 <RCC>
     <qresource prefix="/">
+        <file>icons/close.svg</file>
         <file>toolbar/eraser.svg</file>
+        <file>toolbar/pipette.svg</file>
+        <file>toolbar/selection.svg</file>
         <file>toolbar/pencil.svg</file>
+        <file>toolbar/move.svg</file>
+        <file>toolbar/paintbucket.svg</file>
         <file>themes/dark.qss</file>
         <file>themes/light.qss</file>
     </qresource>
