@@ -307,3 +307,30 @@ QScrollBar::add-page:horizontal,
 QScrollBar::sub-page:horizontal {
     background: none;
 }
+
+QStatusBar {
+    background-color: #212126;
+    border-top: 1px solid #33333C;
+    min-height: 24px;
+}
+
+QStatusBar::item {
+    border: none;
+}
+
+#ModeLabel {
+    background-color: #2B2B33;
+    color: #9A9AA8;
+    border: 1px solid #383842;
+    border-radius: 3px;
+    padding: 1px 8px;
+    margin: 3px 6px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+#ModeLabel[editing="true"] {
+    background-color: rgba(99, 102, 241, 0.20);
+    border: 1px solid #6366F1;
+    color: #FFFFFF;
+}

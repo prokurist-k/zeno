@@ -29,7 +29,7 @@ CToolPanel::CToolPanel(QWidget* parent)
     main_layout->setSpacing(4);
 
     button_group = new QButtonGroup(this);
-    button_group->setExclusive(true);
+    button_group->setExclusive(false);
 
     AddTool("Pencil", ":/toolbar/pencil.svg", "", 0);
     AddTool("Eraser", ":/toolbar/eraser.svg", "", 1);
@@ -48,6 +48,15 @@ CToolPanel::CToolPanel(QWidget* parent)
     setFixedWidth(48);
 }
 
+void CToolPanel::SetActiveTool(int tool_id)
+{
+    QAbstractButton* target = button_group->button(tool_id);
+    for (QAbstractButton* b : button_group->buttons())
+    {
+        b->setChecked(b == target);
+    }
+}
+
 void CToolPanel::AddTool(const QString& name, const QString& icon_path, const QString& tool_tip, int tool_id)
 {
     CToolButton* button = new CToolButton(name, QIcon(icon_path), tool_tip, this);
@@ -57,8 +66,21 @@ void CToolPanel::AddTool(const QString& name, const QString& icon_path, const QS
     tool_buttons.append(button);
 
     connect(button, &QToolButton::clicked, this,
-        [this, tool_id]()
+        [this, button, tool_id]()
         {
-            emit ToolSelected(tool_id);
+            if (button->isChecked())
+            {
+                for (auto& b : button_group->buttons())
+                {
+                    if (button == b)
+                        continue;
+                    b->setChecked(b == button);
+                }
+                emit ToolSelected(tool_id);
+            }
+            else
+            {
+                emit ToolSelected(-1);
+            }
         });
 }

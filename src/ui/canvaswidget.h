@@ -14,12 +14,17 @@ class CCanvasWidget : public QWidget
 public:
     CCanvasWidget(CDocument& doc, QWidget* parent = nullptr);
 
-    virtual QSize sizeHint() const override;
-
     CDocument& GetDocument() const
     {
         return document;
     }
+
+    virtual QSize sizeHint() const override;
+    virtual void leaveEvent(QEvent* event) override;
+
+signals:
+    void CursorPositionChanged(const std::optional<SPointInt>& pixel);
+    void ZoomChanged(double);
 
 protected:
     virtual void mouseReleaseEvent(QMouseEvent* event) override;

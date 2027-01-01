@@ -21,6 +21,7 @@ class CToolPanel : public QWidget
 
 public:
     explicit CToolPanel(QWidget* parent = nullptr);
+    void SetActiveTool(int tool_id);
 
 signals:
     void ToolSelected(int id);

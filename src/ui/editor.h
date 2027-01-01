@@ -3,6 +3,7 @@
 
 #include "../core/documents/document.h"
 #include "../core/tools/eraser_tool.h"
+#include "../core/tools/none_tool.h"
 #include "../core/tools/pencil_tool.h"
 #include "../core/tools/tool.h"
 #include "mainwindow.h"
@@ -84,6 +85,7 @@ private:
     std::unique_ptr<CUICommandRegistry> registry;
     std::unique_ptr<CUICommandList> command_list;
     SToolSettings tool_settings;
+    std::unique_ptr<CNoneTool> none_tool;
     std::unique_ptr<CPencilTool> pencil_tool;
     std::unique_ptr<CEraserTool> eraser_tool;
     std::unique_ptr<CThemeManager> theme_manager;

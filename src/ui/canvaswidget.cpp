@@ -16,15 +16,23 @@
 #include <qsize.h>
 #include <qwidget.h>
 
+static constexpr double min_zoom = 0.25;
+static constexpr double max_zoom = 32.0;
+
 CCanvasWidget::CCanvasWidget(CDocument& doc, QWidget* parent)
     : QWidget(parent)
     , document(doc)
 {
+    setMouseTracking(true);
 }
 
 QSize CCanvasWidget::sizeHint() const
 {
     return GetTargetSize();
+}
+
+void CCanvasWidget::leaveEvent(QEvent* event)
+{
 }
 
 void CCanvasWidget::mouseReleaseEvent(QMouseEvent* event)
@@ -65,16 +73,21 @@ void CCanvasWidget::mousePressEvent(QMouseEvent* event)
 void CCanvasWidget::mouseMoveEvent(QMouseEvent* event)
 {
     const Qt::MouseButtons buttons = event->buttons();
+    const QPoint mouse_position = event->pos();
+
+    emit CursorPositionChanged(ScreenToPixel(mouse_position));
+
     if (!panning && is_drawing && buttons & Qt::LeftButton)
     {
-        CEditor::Get().GetCurrentTool().OnMove(document, ScreenToPixel(event->pos()));
+        CEditor::Get().GetCurrentTool().OnMove(document, ScreenToPixel(mouse_position));
         update();
     }
+
     if (panning)
     {
-        const QPoint delta = event->pos() - last_mouse_position;
+        const QPoint delta = mouse_position - last_mouse_position;
         pan_offset += delta;
-        last_mouse_position = event->pos();
+        last_mouse_position = mouse_position;
         update();
     }
 }
@@ -89,7 +102,10 @@ void CCanvasWidget::wheelEvent(QWheelEvent* event)
     {
         zoom /= 1.25;
     }
-    zoom = std::clamp(zoom, 0.25, 32.0);
+    zoom = std::clamp(zoom, min_zoom, max_zoom);
+
+    const double zoom_per_cent = (zoom / max_zoom) * 100.0;
+    ZoomChanged(zoom);
 
     update();
     event->accept();

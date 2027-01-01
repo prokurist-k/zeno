@@ -4,24 +4,28 @@
 #include "logging/log.h"
 #include "logging/qtsink.h"
 #include "mainwindow.h"
+#include "math/point.h"
 #include "panels/output_log_panel.h"
 #include "panels/property_panel.h"
 #include "panels/tool_panel.h"
 #include "uicommands.h"
+#include <QAction>
+#include <QDockWidget>
+#include <QKeySequence>
+#include <QLabel>
 #include <QMainWindow>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMessageBox>
+#include <QShortcut>
+#include <QStatusBar>
+#include <QStyle>
 #include <QTabBar>
+#include <QTabWidget>
 #include <QWidget>
-#include <qaction.h>
-#include <qdockwidget.h>
-#include <qglobal.h>
-#include <qkeysequence.h>
-#include <qmainwindow.h>
-#include <qmessagebox.h>
-#include <qnamespace.h>
-#include <qtabwidget.h>
-#include <qwidget.h>
+#include <QtGlobal>
+#include <cmath>
+#include <optional>
 #include <string>
 
 CMenu::CMenu(const QString& title, QWidget* parent)
@@ -111,6 +115,26 @@ CMainWindow::CMainWindow(QWidget* parent)
     resize(1280, 720);
     menu_bar.Initialize(this);
 
+    mode_label = new QLabel();
+    mode_label->setObjectName("ModeLabel");
+    statusBar()->addWidget(mode_label);
+
+    auto add_status_label = [this](const QString& initial_text, const QString& sample_text) -> QLabel*
+    {
+        auto* label = new QLabel(initial_text, this);
+        statusBar()->addPermanentWidget(label);
+        label->ensurePolished();
+
+        const QFontMetrics fm(label->font());
+        label->setFixedWidth(fm.horizontalAdvance(sample_text) + 16);
+        label->setAlignment(Qt::AlignCenter);
+        return label;
+    };
+
+    coords_label = add_status_label("--", "(9999 | 9999)");
+    zoom_label = add_status_label("--", "99999%");
+    size_label = add_status_label("--", "4096 x 4096 px");
+
     tab_widget = new QTabWidget(this);
     tab_widget->setDocumentMode(true);
     tab_widget->setTabsClosable(true);
@@ -164,8 +188,8 @@ CMainWindow::CMainWindow(QWidget* parent)
         } });
 
     setCentralWidget(tab_widget);
-    auto* tool_panel = new CToolPanel(this);
-    auto* property_panel = new CPropertyPanel(this);
+    tool_panel = new CToolPanel(this);
+    property_panel = new CPropertyPanel(this);
     panels.try_emplace("window.toolbar", CreateDockWidget("Tools", tool_panel, Qt::LeftDockWidgetArea, true));
     panels.try_emplace("window.properties", CreateDockWidget("Properties", property_panel, Qt::RightDockWidgetArea, true));
     auto output_log_panel = new COutputLogPanel();
@@ -176,8 +200,12 @@ CMainWindow::CMainWindow(QWidget* parent)
         { output_log_panel->AddLogMessage(static_cast<ELogLevel>(level), text.toStdString()); });
 
     SetTool(property_panel, 0);
-    connect(tool_panel, &CToolPanel::ToolSelected, this, [this, property_panel](int tool_id)
+    connect(tool_panel, &CToolPanel::ToolSelected, this, [this](int tool_id)
         { SetTool(property_panel, tool_id); });
+
+    auto* esc_shortcut = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(esc_shortcut, &QShortcut::activated, this, [this]()
+        { SetTool(property_panel, -1); });
 }
 
 bool CMainWindow::IsPanelVisible(const std::string& id) const
@@ -211,6 +239,27 @@ void CMainWindow::TogglePanel(const std::string& id)
 void CMainWindow::AddDocumentTab(CDocument& document)
 {
     CCanvasWidget* canvas = new CCanvasWidget(document);
+
+    connect(canvas, &CCanvasWidget::CursorPositionChanged, this, [this, canvas](std::optional<SPointInt> pixel)
+        {
+            if (tab_widget->currentWidget() != canvas)
+            {
+                return;
+            }
+
+            QString label_text = "--";
+            if(pixel.has_value())
+            {
+                label_text = QString("(%1 | %2)").arg(pixel->x).arg(pixel->y);
+            }
+            coords_label->setText(label_text); });
+
+    connect(canvas, &CCanvasWidget::ZoomChanged, this, [this](double zoom)
+        {
+            const double zoom_percent = zoom * 100.0;
+            QString label_text = QString("%1%").arg(qRound(zoom_percent));
+            zoom_label->setText(label_text); });
+
     document.SetOnChanged([this, canvas]
         {
             canvas->update();
@@ -272,4 +321,23 @@ void CMainWindow::SetTool(CPropertyPanel* panel, int tool_id)
 {
     CEditor::Get().SetCurrentTool(tool_id);
     panel->SwitchPropertyToolPanel(tool_id);
+    tool_panel->SetActiveTool(tool_id);
+    mode_label->setText(ToolIdToQString(tool_id));
+    mode_label->setProperty("editing", tool_id != -1);
+    mode_label->style()->unpolish(mode_label);
+    mode_label->style()->polish(mode_label);
+}
+
+QString CMainWindow::ToolIdToQString(int tool_id) const
+{
+    switch (tool_id)
+    {
+    case -1:
+        return "-- NORMAL --";
+    case 0:
+        return "-- PENCIL --";
+    case 1:
+        return "-- ERASER --";
+    }
+    return "-- UNKNOWN MODE --";
 }
