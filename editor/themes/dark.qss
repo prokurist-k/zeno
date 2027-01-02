@@ -334,3 +334,10 @@ QStatusBar::item {
     border: 1px solid #6366F1;
     color: #FFFFFF;
 }
+
+QStatusBar QLabel {
+    color: #9A9AA8;
+    font-size: 12px;
+    font-family: monospace;
+    padding: 0px 8px;
+}

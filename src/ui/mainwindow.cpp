@@ -25,6 +25,7 @@
 #include <QWidget>
 #include <QtGlobal>
 #include <cmath>
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -145,6 +146,8 @@ CMainWindow::CMainWindow(QWidget* parent)
         if (auto* canvas = qobject_cast<CCanvasWidget*>(tab_widget->widget(index)))
         {
             CEditor::Get().SetActiveDocument(&canvas->GetDocument());
+            canvas->UpdateStatusBarValues();
+            coords_label->setText("--");
         }
         else
         {
@@ -240,7 +243,7 @@ void CMainWindow::AddDocumentTab(CDocument& document)
 {
     CCanvasWidget* canvas = new CCanvasWidget(document);
 
-    connect(canvas, &CCanvasWidget::CursorPositionChanged, this, [this, canvas](std::optional<SPointInt> pixel)
+    connect(canvas, &CCanvasWidget::OnCursorPositionChanged, this, [this, canvas](std::optional<SPointInt> pixel)
         {
             if (tab_widget->currentWidget() != canvas)
             {
@@ -254,11 +257,17 @@ void CMainWindow::AddDocumentTab(CDocument& document)
             }
             coords_label->setText(label_text); });
 
-    connect(canvas, &CCanvasWidget::ZoomChanged, this, [this](double zoom)
+    connect(canvas, &CCanvasWidget::OnZoomChanged, this, [this](double zoom)
         {
             const double zoom_percent = zoom * 100.0;
             QString label_text = QString("%1%").arg(qRound(zoom_percent));
             zoom_label->setText(label_text); });
+
+    connect(canvas, &CCanvasWidget::OnSizeChanged, this, [this, &document](SPointInt size)
+        {
+        const int32_t w = document.GetPixelBufferConst().GetWidth();
+        const int32_t h = document.GetPixelBufferConst().GetHeight();
+        size_label->setText(QString("%1x%2").arg(w).arg(h)); });
 
     document.SetOnChanged([this, canvas]
         {
@@ -282,6 +291,8 @@ void CMainWindow::AddDocumentTab(CDocument& document)
     tab_widget->addTab(canvas, QString::fromStdString(document.GetName()));
     tab_widget->setCurrentWidget(canvas);
     CEditor::Get().SetActiveDocument(&document);
+
+    canvas->UpdateStatusBarValues();
 }
 
 QDockWidget* CMainWindow::CreateDockWidget(const QString& title, QWidget* content, Qt::DockWidgetArea area, bool closable)

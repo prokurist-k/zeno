@@ -33,6 +33,16 @@ QSize CCanvasWidget::sizeHint() const
 
 void CCanvasWidget::leaveEvent(QEvent* event)
 {
+    emit OnCursorPositionChanged(std::nullopt);
+    QWidget::leaveEvent(event);
+}
+
+void CCanvasWidget::UpdateStatusBarValues()
+{
+    const int32_t w = document.GetPixelBuffer().GetWidth();
+    const int32_t h = document.GetPixelBuffer().GetHeight();
+    emit OnSizeChanged(SPointInt(w, h));
+    emit OnZoomChanged(zoom);
 }
 
 void CCanvasWidget::mouseReleaseEvent(QMouseEvent* event)
@@ -75,7 +85,7 @@ void CCanvasWidget::mouseMoveEvent(QMouseEvent* event)
     const Qt::MouseButtons buttons = event->buttons();
     const QPoint mouse_position = event->pos();
 
-    emit CursorPositionChanged(ScreenToPixel(mouse_position));
+    emit OnCursorPositionChanged(ScreenToPixel(mouse_position));
 
     if (!panning && is_drawing && buttons & Qt::LeftButton)
     {
@@ -104,8 +114,7 @@ void CCanvasWidget::wheelEvent(QWheelEvent* event)
     }
     zoom = std::clamp(zoom, min_zoom, max_zoom);
 
-    const double zoom_per_cent = (zoom / max_zoom) * 100.0;
-    ZoomChanged(zoom);
+    OnZoomChanged(zoom);
 
     update();
     event->accept();

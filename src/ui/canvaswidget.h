@@ -22,9 +22,12 @@ public:
     virtual QSize sizeHint() const override;
     virtual void leaveEvent(QEvent* event) override;
 
+    void UpdateStatusBarValues();
+
 signals:
-    void CursorPositionChanged(const std::optional<SPointInt>& pixel);
-    void ZoomChanged(double);
+    void OnCursorPositionChanged(const std::optional<SPointInt>& pixel);
+    void OnZoomChanged(double);
+    void OnSizeChanged(SPointInt size);
 
 protected:
     virtual void mouseReleaseEvent(QMouseEvent* event) override;
