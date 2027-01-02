@@ -5,6 +5,7 @@
 #include "logging/qtsink.h"
 #include "theme/theme_manager.h"
 #include "tools/eraser_tool.h"
+#include "tools/none_tool.h"
 #include "tools/pencil_tool.h"
 #include "uicommands.h"
 #include <QFileDialog>
@@ -85,6 +86,7 @@ bool CEditor::Initialize()
         { return true; }, [this]
         { return main_window->IsPanelVisible("window.console"); });
 
+    none_tool = std::make_unique<CNoneTool>();
     pencil_tool = std::make_unique<CPencilTool>(tool_settings);
     eraser_tool = std::make_unique<CEraserTool>(tool_settings);
 
@@ -116,6 +118,9 @@ void CEditor::SetCurrentTool(int tool_id)
 {
     switch (tool_id)
     {
+    case -1:
+        current_tool = none_tool.get();
+        break;
     case 0:
         current_tool = pencil_tool.get();
         break;
@@ -198,6 +203,7 @@ void CEditor::Shutdown()
     theme_manager.reset();
     eraser_tool.reset();
     pencil_tool.reset();
+    none_tool.reset();
     command_list.reset();
     registry.reset();
 }

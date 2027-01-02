@@ -13,6 +13,7 @@ CPropertyPanel::CPropertyPanel(QWidget* parent)
     main_layout = new QVBoxLayout(this);
     main_layout->addWidget(new CColorPicker(this), 0);
 
+    tool_property_map.emplace(-1, new QWidget(this));
     tool_property_map.emplace(0, new CPencilPropertyWidget(CEditor::Get().GetToolSettings(), this));
     tool_property_map.emplace(1, new CEraserPropertyWidget(CEditor::Get().GetToolSettings(), this));
 
@@ -28,5 +29,9 @@ CPropertyPanel::CPropertyPanel(QWidget* parent)
 
 void CPropertyPanel::SwitchPropertyToolPanel(int id)
 {
-    stacked_widget->setCurrentWidget(tool_property_map[id]);
+    auto it = tool_property_map.find(id);
+    if (it != tool_property_map.end())
+    {
+        stacked_widget->setCurrentWidget(it->second);
+    }
 }

@@ -17,6 +17,8 @@ class QTabWidget;
 class QAction;
 class CUICommandInfo;
 class CPropertyPanel;
+class CToolPanel;
+class QLabel;
 
 class CMenu : public QMenu
 {
@@ -66,9 +68,19 @@ private:
 
     void SetTool(CPropertyPanel* panel, int tool_id);
 
+    QString ToolIdToQString(int tool_id) const;
+
 private:
     SMenuBar menu_bar;
     QTabWidget* tab_widget;
+    CToolPanel* tool_panel;
+    CPropertyPanel* property_panel;
+
+    QLabel* mode_label = nullptr;
+
+    QLabel* coords_label;
+    QLabel* zoom_label;
+    QLabel* size_label;
 
     std::unordered_map<std::string, QDockWidget*> panels;
 };
